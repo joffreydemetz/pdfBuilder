@@ -12,12 +12,22 @@ namespace JDZ\Pdf\Modelizer;
 use JDZ\Pdf\Modelizer;
 
 /**
- * - Methods to build forms
+ * - Methods to build forms: titles, parts, labels, TCPDF text fields and check boxes,
+ *   a signature box. Measures are data keys in px, converted to mm; x, y and widths
+ *   given as arguments are in mm.
  * 
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 abstract class FormAbstractModelizer extends Modelizer
 {
+	/**
+	 * Draws a rule at the current Y from the inside left edge (insidePadding +
+	 * insideX_Pad), then moves Y to $lastY + rowHeight.
+	 *
+	 * @param float      $lastY the top of the row, mm; receives the new Y
+	 * @param float|null $width the length of the rule in mm, null for widthInside
+	 * @return float the new Y
+	 */
 	protected function toNextRow(&$lastY, $width = null)
 	{
 		if ($width === null) {
@@ -33,6 +43,12 @@ abstract class FormAbstractModelizer extends Modelizer
 		return $y;
 	}
 
+	/**
+	 * Writes a bold 17 px title at the inside left edge (fontDefault), then moves Y
+	 * down by yAfterTitle.
+	 *
+	 * @param string $color a colour name, data key or hex code (Data::getColor())
+	 */
 	protected function setTitle($title, $color = 'themeColor')
 	{
 		$y = $this->pdf->GetY();
@@ -50,6 +66,13 @@ abstract class FormAbstractModelizer extends Modelizer
 		$this->pdf->setY($y, false);
 	}
 
+	/**
+	 * Writes the part title, if any (setPartTitle()), sets black text, white fill and a
+	 * light grey draw colour, calls the subclass's setForm<Key>($x, $y) to draw the part,
+	 * then moves Y down by yAfterPart.
+	 *
+	 * @param string $key the part: setForm . ucfirst($key) must exist
+	 */
 	protected function setPart($key, $title = '', $subtitle = '', $subpart = 0, $color = 'themeColor')
 	{
 		$x = $this->data->get('insidePadding') + $this->data->px2mm('insideX_Pad');
@@ -73,6 +96,14 @@ abstract class FormAbstractModelizer extends Modelizer
 		$this->pdf->SetY($y);
 	}
 
+	/**
+	 * Writes a 12 px part title, followed on the same line by an optional italic 10 px
+	 * subtitle in fontLight, then moves Y down by yAfterPartTitle.
+	 *
+	 * @param int         $subpart 0 for a part (bold); 1 or more for a sub-part (regular),
+	 *                             above 1 also underlined by a rule under the last text
+	 * @param string|null $color   a colour name, data key or hex code; null for defaultColor
+	 */
 	protected function setPartTitle($x, $y, $title, $subtitle = '', $subpart = 0, $color = null)
 	{
 		// the default colour by name: getColor() below resolves it (this compared with the string 'null')
@@ -110,6 +141,12 @@ abstract class FormAbstractModelizer extends Modelizer
 		$this->pdf->SetY($y, false);
 	}
 
+	/**
+	 * Writes a label and, on the same line, a text field filling the rest of $fieldWidth.
+	 *
+	 * @param float       $fieldWidth the width of the label and the field together, mm
+	 * @param float|false $labelWidth mm; false to fit the label's text
+	 */
 	protected function setFormField($x, $y, $label, $fieldName, $fieldWidth, $labelWidth = false, $labelBold = false)
 	{
 		$this->pdf->setX($x);
@@ -118,6 +155,11 @@ abstract class FormAbstractModelizer extends Modelizer
 		$this->setFormFieldInput($x + $labelWidth, $y, $fieldName, $fieldWidth - $labelWidth);
 	}
 
+	/**
+	 * Writes a label on its own row, then $numRows full-width text fields named
+	 * $fieldName . 1, $fieldName . 2, …, one field height less 1 px apart, then a rule
+	 * and the next row.
+	 */
 	protected function setFormFieldFulllength($x, $y, $label, $fieldName, $fieldWidth, $numRows = 1)
 	{
 		$this->pdf->setX($x);
@@ -144,6 +186,14 @@ abstract class FormAbstractModelizer extends Modelizer
 		$y = $this->toNextRow($lastY);
 	}
 
+	/**
+	 * Writes a label in a cell, in fontDefault at labelFsize.
+	 *
+	 * @param int|float|false $labelWidth mm; false to fit the text plus 3 px, and then receives
+	 *                                that width; receives 0 when not $inline
+	 * @param bool        $inline     false to move down a field height less 1 px, to the
+	 *                                left margin
+	 */
 	protected function setFormFieldLabel($label, &$labelWidth, $labelBold = false, $inline = true)
 	{
 		$this->pdf->SetTextColorArray($this->data->getColor('black'));
@@ -158,6 +208,10 @@ abstract class FormAbstractModelizer extends Modelizer
 		}
 	}
 
+	/**
+	 * Adds a TCPDF text field at ($x, $y), inputHeight high, on the fieldBgColor fill,
+	 * then a line break of fieldHeight.
+	 */
 	protected function setFormFieldInput($x, $y, $fieldName, $fieldWidth)
 	{
 		$this->pdf->SetFont($this->data->get('fontDefault'), '', $this->data->px2pt('inputFsize'));
@@ -167,6 +221,9 @@ abstract class FormAbstractModelizer extends Modelizer
 		$this->pdf->Ln($this->data->px2mm('fieldHeight'));
 	}
 
+	/**
+	 * Writes a label followed by a checkboxSize check box whose checked value is "OUI".
+	 */
 	protected function setFormFieldCheckbox($x, $y, $label, $fieldName)
 	{
 		$this->pdf->setX($x);
@@ -183,6 +240,10 @@ abstract class FormAbstractModelizer extends Modelizer
 		$this->pdf->SetFont($this->data->get('fontDefault'), '', $this->data->px2pt('inputFsize'));
 	}
 
+	/**
+	 * Draws a signature box of $w x $h mm: a bordered formBgColor frame, a white header
+	 * holding $title (italic, 9 px) and a fieldBgColor area below. Not a form field.
+	 */
 	protected function setFormFieldSignature($x, $y, $w, $h, $title = 'Cachet de l’entreprise et signature')
 	{
 		$border       = $this->helper->px2mm(1);
@@ -221,6 +282,10 @@ abstract class FormAbstractModelizer extends Modelizer
 		$this->pdf->Cell($boxWidth, $boxHeight, '', 0, 1, '', true);
 	}
 
+	/**
+	 * Writes the French "Fait à …, le …" line: the text fields faita (54 % of $w) and
+	 * faitle (44 %), then a rule of $w and the next row.
+	 */
 	protected function setFormFieldFaitA($x, $y, $w)
 	{
 		$lastY = $y;
@@ -235,6 +300,14 @@ abstract class FormAbstractModelizer extends Modelizer
 		$this->pdf->setY($y, false);
 	}
 
+	/**
+	 * Writes, 4 px below $y, a check box whose checked value is "OUI", followed by an HTML
+	 * text wrapped in the rest of $w.
+	 *
+	 * @param string $html TCPDF HTML
+	 * @param bool   $big  the bigcheckboxSize / bigcheckboxFsize sizes instead of the
+	 *                     checkboxSize / checkboxFsize ones
+	 */
 	protected function setFormFieldCheckboxText($x, $y, $w, $fieldName, $html, $big = true)
 	{
 		$y += $this->helper->px2mm(4);

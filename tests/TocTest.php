@@ -104,10 +104,11 @@ class TocTest extends TestCase
         $this->assertSame($this->toc, $result);
     }
 
-    public function testSetPageReturnsNullForNonExistentKey(): void
+    /** 1.2.0: it returned null, which broke a chain of setPage() calls */
+    public function testSetPageReturnsThisForANonExistentKey(): void
     {
-        $result = $this->toc->setPage('nonexistent', 3);
-        $this->assertNull($result);
+        $this->assertSame($this->toc, $this->toc->setPage('nonexistent', 3));
+        $this->assertFalse($this->toc->getMarks());
     }
 
     // --- getMarks ---

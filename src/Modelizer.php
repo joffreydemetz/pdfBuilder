@@ -15,6 +15,11 @@ use JDZ\Pdf\Data;
 use JDZ\Pdf\Helper;
 
 /**
+ * Draws one part of a document (a cover, a set of pages, a form) into a shared Pdf:
+ * load() applies the data to the PDF, toPdf() adds a page and calls Page(), and the
+ * Pdf calls Header() and Footer() while this modelizer is its current one.
+ * Subclasses override Page(), Header() and Footer().
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Modelizer
@@ -28,6 +33,12 @@ class Modelizer
   protected bool $autoPageBreak = true;
   protected bool $printHeader = false;
   protected bool $printFooter = false;
+  /**
+   * Page-number cells that toPdf() fills once the page count is known; format may
+   * hold %page% and %total%, x/y/w/h are in mm.
+   *
+   * @var list<object{page: int, format: string, x: float, y: float, w: float, h: float}>
+   */
   protected array $pagePlaceholders = [];
 
   public function __construct(Pdf $pdf, Data $data)
@@ -37,6 +48,18 @@ class Modelizer
     $this->helper = new Helper();
   }
 
+  /**
+   * Applies the data to the PDF: when $loadWithPdfMargins, the left and right margins
+   * (pagePadding, mm) and the top one (marginTop, px, else pagePadding); when
+   * $autoPageBreak, the automatic page break with the bottom margin (marginBottom, px,
+   * else pagePadding; the PDF's own break margin when the margins step is off); then
+   * header and footer printing, no cell padding, a line width of borderWidth x 0.1 and
+   * no vertical space around <p> in HTML. Stores pageWidth (the page width less two
+   * pagePadding, mm) in the data.
+   *
+   * @throws \Exception from Data::px2mm() when marginTop or marginBottom is needed and
+   *                    neither it nor pagePadding holds a number
+   */
   public function load(): void
   {
     $PDF_MARGIN_BOTTOM = null;
@@ -73,6 +96,14 @@ class Modelizer
     $this->data->set('pageWidth', $pageWidth);
   }
 
+  /**
+   * Draws the modelizer: stores the page dimensions in the data (loadPageDimensions()),
+   * becomes the PDF's current modelizer, adds a page, calls Page() and ends the page.
+   * Then writes each page-number placeholder on its page, %page% replaced with that
+   * page and %total% with the page count (physical numbers: izPageNoOffset is not
+   * applied), right-aligned on a filled cell in pageNbFont at pageNbSize px in
+   * pageNbColor, and moves back to the last page.
+   */
   public function toPdf()
   {
     $this->loadPageDimensions();
@@ -91,8 +122,8 @@ class Modelizer
         $this->pdf->setPage($placeholder->page);
 
         $placeholder->text = $placeholder->format;
-        $placeholder->text = str_replace('%page%', $placeholder->page, $placeholder->text);
-        $placeholder->text = str_replace('%total%', $total, $placeholder->text);
+        $placeholder->text = str_replace('%page%', (string)$placeholder->page, $placeholder->text);
+        $placeholder->text = str_replace('%total%', (string)$total, $placeholder->text);
 
         $this->pdf->SetTextColorArray($this->data->getColor('pageNbColor'));
         $this->pdf->SetFont($this->data->get('pageNbFont'), '', $this->data->px2pt('pageNbSize'));
@@ -105,12 +136,29 @@ class Modelizer
     }
   }
 
+  /**
+   * Draws the page header; called by Pdf::Header(). Draws nothing here.
+   */
   public function Header() {}
 
+  /**
+   * Draws the page footer; called by Pdf::Footer(). Draws nothing here.
+   */
   public function Footer() {}
 
+  /**
+   * Draws the content, from the page toPdf() has just added; it may add more pages.
+   * Draws nothing here.
+   */
   public function Page() {}
 
+  /**
+   * Sets the left and right margins to pagePadding (mm) and the top one to marginTop
+   * (px, else pagePadding), raised to $top when that is larger.
+   *
+   * @param int|float|null $top a minimum top margin in mm; null or 0 for none
+   * @throws \Exception when neither marginTop nor pagePadding holds a number
+   */
   protected function setPdfMargins($top = null): void
   {
     $basePadding = $this->data->get('pagePadding');
@@ -123,6 +171,13 @@ class Modelizer
     $this->pdf->SetMargins($basePadding, $topMargin, $basePadding);
   }
 
+  /**
+   * Turns the automatic page break on with the bottom margin marginBottom (px, else
+   * pagePadding), raised to $bottom when that is larger.
+   *
+   * @param int|float|null $bottom a minimum bottom margin in mm; null or 0 for none
+   * @throws \Exception when neither marginBottom nor pagePadding holds a number
+   */
   protected function setPdfPagebreak($bottom = null)
   {
     $bottomMargin = $this->data->px2mm('marginBottom', $this->data->get('pagePadding'));
@@ -134,6 +189,11 @@ class Modelizer
     $this->pdf->SetAutoPageBreak(true, $bottomMargin);
   }
 
+  /**
+   * Stores in the data, in mm: availableWidth (= pageWidth, set by load()),
+   * availableHeight (the page height less the top and bottom margins) and offsetLeft
+   * (half of availableWidth).
+   */
   protected function loadPageDimensions()
   {
     $margins = $this->pdf->getMargins();
@@ -147,6 +207,13 @@ class Modelizer
     $this->data->set('offsetLeft', $offsetLeft);
   }
 
+  /**
+   * A registered colour lightened by $value points (Color::lighten()); the registry
+   * keeps the original.
+   *
+   * @return array{0: int, 1: int, 2: int}
+   * @throws \Exception when neither $key nor black is registered
+   */
   protected function lightColorArray(string $key, int $value)
   {
     $color = $this->data->getColorObject($key);
@@ -154,12 +221,20 @@ class Modelizer
     return $color->toArray();
   }
 
+  /**
+   * Turns an HTML list into dash paragraphs for TCPDF: each <li> tag (attributes
+   * included) and the white space around it becomes "<p> - ", each </li> "</p>",
+   * and the <ul> and </ul> tags are removed.
+   */
   protected function liToDash(string $content): string
   {
     if ($content) {
-      $content = mb_ereg_replace('\s*<li[^>]*>\s*', "<p> - ", $content);
+      // /u: \s matches the Unicode white space mb_ereg_replace() matched; invalid UTF-8 falls back to bytes
+      $content = preg_replace('/\s*<li\b[^>]*>\s*/u', '<p> - ', $content)
+        ?? preg_replace('/\s*<li\b[^>]*>\s*/', '<p> - ', $content)
+        ?? $content;
       $content = str_replace('</li>', '</p>', $content);
-      $content = preg_replace("/<\/?ul>/", "", $content);
+      $content = preg_replace('/<\/?ul\b[^>]*>/', '', $content);
     }
 
     return $content;

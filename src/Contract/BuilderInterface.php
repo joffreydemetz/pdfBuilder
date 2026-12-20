@@ -10,9 +10,14 @@
 namespace JDZ\Pdf\Contract;
 
 /**
+ * A PDF document builder.
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 interface BuilderInterface
 {
+  /**
+   * Builds the PDF document; where it goes (file, output) is up to the implementation.
+   */
   public function build(): void;
 }

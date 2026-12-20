@@ -525,4 +525,41 @@ class HelperTest extends TestCase
         $this->assertSame([96, 96], [$size['resX'], $size['resY']]);
         $this->assertEqualsWithDelta([25.4, 12.7], [$size['w'], $size['h']], 0.01);
     }
+
+    // --- 1.2.0: exportToc() never lowers the time limit ---
+
+    public static function timeLimits(): array
+    {
+        return [
+            'unlimited stays unlimited' => [0, 0],
+            'a longer limit is kept' => [600, 600],
+            'a shorter limit is raised to 120 s' => [30, 120],
+        ];
+    }
+
+    #[DataProvider('timeLimits')]
+    public function testExportTocNeverLowersTheTimeLimit(int $before, int $after): void
+    {
+        $pdf = new SpyPdf();
+        $pdf->AddPage();
+        $toc = new Toc();
+        $toc->setPosition('intro', ['p' => 1, 'x' => 150, 'y' => 40, 'w' => 30, 'h' => 6]);
+        $toc->setPage('intro', 1);
+
+        $timeLimit = (int)ini_get('max_execution_time');
+        set_time_limit($before);
+        try {
+            $this->helper->exportToc($toc, $pdf);
+            $this->assertSame($after, (int)ini_get('max_execution_time'));
+        } finally {
+            set_time_limit($timeLimit);
+        }
+    }
+
+    /** 1.2.0: the colour defaulted to null, which border() refused (TypeError) */
+    public function testBordersWithoutAColourAreBlack(): void
+    {
+        $this->assertSame([0, 0, 0], $this->helper->borders('all')['all']['color']);
+        $this->assertSame([0, 0, 0], $this->helper->borders('TB', 0.5)['B']['color']);
+    }
 }

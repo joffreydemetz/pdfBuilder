@@ -420,4 +420,16 @@ class DataTest extends TestCase
         $this->assertSame(['helvetica', 'B', 10], $data->getFont('default', 'B'));
         $this->assertSame(['helvetica', null, 10], $data->getFont('default'), 'the stored font is unchanged');
     }
+
+    // --- 1.2.0: a configured 0 is a measure, as it is for px2mm() ---
+
+    public function testAZeroMeasureConverts(): void
+    {
+        $this->data->sets(['zero' => 0, 'zeroString' => '0']);
+
+        $this->assertSame(0.0, (float)$this->data->px2pt('zero'));
+        $this->assertSame(0.0, (float)$this->data->mm2px('zero'));
+        $this->assertSame(0.0, (float)$this->data->percent2mm('zero', 200));
+        $this->assertSame(0.0, (float)$this->data->px2pt('zeroString'));
+    }
 }

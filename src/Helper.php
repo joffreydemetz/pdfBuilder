@@ -13,18 +13,28 @@ use JDZ\Pdf\Toc;
 use JDZ\Pdf\Pdf;
 
 /** 
+ * Unit conversions, image measures, TCPDF border styles and the writing of the
+ * table-of-contents page numbers. imageSize() keeps a per-process cache.
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Helper
 {
+  /**
+   * Writes the page number of every TOC mark at each of its positions: right-aligned
+   * in the position's cell, black, in the PDF's tocFont at 7.5 pt, and linked to the
+   * marked page (its number plus Pdf::$izPageNoOffset). Raises the time limit to at
+   * least 120 s, never lowers it and leaves an unlimited one (0) alone. Ends on the
+   * last page; does nothing when the TOC has no mark.
+   */
   public function exportToc(Toc $toc, Pdf $pdf): void
   {
-    if (null === $toc) {
-      return;
-    }
-
     if (false !== ($marks = $toc->getMarks())) {
-      set_time_limit(120);
+      // at least 120 s, never less than the app's own limit (0 = none)
+      $limit = (int)ini_get('max_execution_time');
+      if (0 !== $limit) {
+        set_time_limit(max(120, $limit));
+      }
 
       foreach ($marks as $data) {
         foreach ($data->positions as $item) {
@@ -49,6 +59,9 @@ class Helper
     }
   }
 
+  /**
+   * Replaces the typographic single quotes (U+2018, U+2019) with straight ones.
+   */
   public function cleanText(string $str): string
   {
     $str = str_replace("\xE2\x80\x99", "'", $str);
@@ -56,6 +69,9 @@ class Helper
     return $str;
   }
 
+  /**
+   * Upper-cases a UTF-8 string with mbstring; the internal encoding is restored afterwards.
+   */
   public function uppercaseString(string $str): string
   {
     $mbEncoding = mb_internal_encoding();
@@ -65,6 +81,9 @@ class Helper
     return $str;
   }
 
+  /**
+   * Converts px to mm at $dpi (1 px = 25.4 / $dpi mm), not rounded.
+   */
   public function px2mm(int|float $px, int $dpi = 72): int|float
   {
     $dpcm = $dpi * 0.393701;
@@ -92,17 +111,26 @@ class Helper
     return $mm;
   }
 
+  /**
+   * Converts px to pt at $dpi, rounded to 0.1 pt (at 72 dpi, 1 px = 1 pt).
+   */
   public function px2pt(int|float $px, int $dpi = 72): int|float
   {
     $pt = ($px / $dpi) * 72;
     return round($pt, 1);
   }
 
+  /**
+   * $percent % of $base, in the unit of $base.
+   */
   public function percent2mm(int|float $percent, int|float $base): int|float
   {
     return $base * ($percent / 100);
   }
 
+  /**
+   * Converts mm to px at $dpi, rounded to a whole px (a float).
+   */
   public function mm2px(int|float $mm, int $dpi = 72): int|float
   {
     $in = $mm * 0.039370079;
@@ -110,6 +138,15 @@ class Helper
     return round($px);
   }
 
+  /**
+   * A TCPDF line style, for the border argument of Cell(), Line() or Rect(): square
+   * caps and round joins, or butt caps and miter joins when $rounded or $dash is set.
+   *
+   * @param int|float    $size  line width in the document unit (mm)
+   * @param string|array $color an RGB triple array{0: int, 1: int, 2: int}, stored as given
+   * @param bool         $dash  a dash pattern of 1 unit (TCPDF reads true as "1")
+   * @return array{width: int|float, color: string|array, cap: string, join: string, dash: int|bool, phase: int}
+   */
   public function border(int|float $size, string|array $color, bool $rounded = false, bool $dash = false): array
   {
     $data = [];
@@ -134,9 +171,18 @@ class Helper
     return $data;
   }
 
+  /**
+   * The same border() style on several sides, keyed for TCPDF's border argument.
+   *
+   * @param string $sides "all", or side letters T, R, B, L in any order (all four
+   *                      letters give "all")
+   * @param string|array|null $color see border(); null = black
+   * @return array<string, array> side ("all", "T", "R", "B", "L") => border() style
+   */
   public function borders(string $sides = 'all', float|int $size = 1, string|array|null $color = null, bool $rounded = false, bool $dash = false): array
   {
     $borders = [];
+    $color ??= [0, 0, 0];
 
     // the four sides, in any order, are "all" (strpos() had its arguments reversed)
     if (str_contains($sides, 'T') && str_contains($sides, 'R') && str_contains($sides, 'B') && str_contains($sides, 'L')) {
@@ -157,6 +203,14 @@ class Helper
     return $borders;
   }
 
+  /**
+   * The pixel size, type and resolution of an image. The resolution is read with GD
+   * for JPEG, GIF, PNG, WebP and BMP, and is 96 dpi for other types.
+   *
+   * @return \stdClass path; width and height in px; type, an IMAGETYPE_* constant;
+   *                   resX and resY in dpi
+   * @throws \Exception when the file does not exist
+   */
   public function getImageInfos(string $path): \stdClass
   {
     $img = new \stdClass;
@@ -198,6 +252,16 @@ class Helper
     return $img;
   }
 
+  /**
+   * The size of an image in mm from its pixels and resolution, scaled down (never up)
+   * to fit the caps, ratio kept. Cached per path and caps for the process.
+   *
+   * @param int|float|null $w maximum width in mm, null or 0 for none
+   * @param int|float|null $h maximum height in mm, null or 0 for none
+   * @return array{path: string, oriW: int, oriH: int, wPx: int|float, hPx: int|float, resX: int, resY: int, w: float, h: float}
+   *         oriW/oriH: pixels; wPx/hPx: scaled pixels; resX/resY: dpi; w/h: mm
+   * @throws \Exception when the file does not exist
+   */
   public function imageSize(string $path, int|float|null $w = null, int|float|null $h = null): array
   {
     static $images;
@@ -252,6 +316,9 @@ class Helper
     return $images[$key];
   }
 
+  /**
+   * Wraps $text (HTML, not escaped) in a span with a line-height of $height pt.
+   */
   public function spanner(int $height, string $text): string
   {
     return '<span style="line-height:' . $height . 'pt;">' . $text . '</span>';

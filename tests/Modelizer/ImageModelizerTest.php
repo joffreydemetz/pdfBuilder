@@ -43,4 +43,15 @@ class ImageModelizerTest extends TestCase
         ], $pdf->calls);
         $this->assertSame(1, $pdf->getNumPages());
     }
+
+    public function testARemoteImageIsRefused(): void
+    {
+        $data = new Data();
+        $data->sets(['pagePadding' => 10, 'marginTop' => 0, 'marginBottom' => 15, 'borderWidth' => 1, 'incImage' => 'http://169.254.169.254/a.png']);
+        $modelizer = new ImageModelizer(new SpyPdf(), $data);
+        $modelizer->load();
+
+        $this->expectException(\InvalidArgumentException::class);
+        $modelizer->toPdf();
+    }
 }

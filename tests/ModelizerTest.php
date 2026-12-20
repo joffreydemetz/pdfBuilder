@@ -279,4 +279,30 @@ class ModelizerTest extends TestCase
             $this->createModelizer()->exposeLiToDash('<ul><li class="a">Item 1</li><li id="b" style="color:red">Item 2</li></ul>')
         );
     }
+
+    // --- 1.2.0: liToDash() without mb_ereg_replace() (deprecated on 8.6) ---
+
+    /** \s matched Unicode white space with mb_ereg: so must the replacement */
+    public function testLiToDashStripsUnicodeWhiteSpaceAroundTheItem(): void
+    {
+        $this->assertSame(
+            '<p> - Item</p>',
+            $this->createModelizer()->exposeLiToDash("<ul>\u{00A0}\u{202F}<li class=\"x\">\u{2003}Item</li></ul>")
+        );
+    }
+
+    /** on invalid UTF-8 mb_ereg_replace() returned null: the content came back empty, with a deprecation */
+    public function testLiToDashConvertsInvalidUtf8(): void
+    {
+        $this->assertSame("\xFF<p> - Item</p>", $this->createModelizer()->exposeLiToDash("\xFF<ul> <li>Item</li></ul>"));
+    }
+
+    /** <ul> with attributes stayed in the HTML, and a <link> tag was taken for an item */
+    public function testLiToDashDropsListTagsWithAttributesAndLeavesLinkTags(): void
+    {
+        $this->assertSame(
+            '<link rel="x"><p> - Item</p>',
+            $this->createModelizer()->exposeLiToDash('<link rel="x"><ul class="a" id="b"><li>Item</li></ul>')
+        );
+    }
 }

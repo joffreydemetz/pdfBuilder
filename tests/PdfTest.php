@@ -87,4 +87,38 @@ class PdfTest extends TestCase
         $this->pdf->endPage();
         $this->assertSame([1, 1], [$model->headers, $model->footers]);
     }
+
+    // --- 1.2.0 ---
+
+    /** they had no default: reading one before set() was an Error */
+    public function testTheIzPropertiesHaveDefaults(): void
+    {
+        $pdf = new Pdf();
+
+        $this->assertFalse($pdf->izPageNoShow);
+        $this->assertFalse($pdf->izOnLeft);
+        $this->assertSame('', $pdf->izSourcesPath);
+    }
+
+    public static function files(): array
+    {
+        return [
+            'http' => ['http://169.254.169.254/latest/meta-data/', true],
+            'https, upper case' => ['HTTPS://example.com/a.png', true],
+            'protocol-relative (a UNC path on Windows)' => ['//example.com/a.png', true],
+            'Windows UNC path' => ['\\\\server\\share\\a.png', true],
+            'ftp' => ['ftp://example.com/a.png', true],
+            'absolute path' => ['/var/www/media/a.png', false],
+            'Windows path' => ['C:\\www\\media\\a.png', false],
+            'Windows path, forward slashes' => ['C:/www/media/a.png', false],
+            'relative path' => ['images/a.png', false],
+            'image data' => ['@GIF89a', false],
+        ];
+    }
+
+    #[DataProvider('files')]
+    public function testIsRemoteFile(string $file, bool $remote): void
+    {
+        $this->assertSame($remote, Pdf::isRemoteFile($file));
+    }
 }

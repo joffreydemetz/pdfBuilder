@@ -20,9 +20,11 @@
     ],
     "require": {
         "php": ">=8.2",
-        "tecnickcom/tcpdf": "^6.3",
-        "setasign/fpdi": "^2.6",
-        "symfony/yaml": "^7.4",
+        "ext-gd": "*",
+        "ext-mbstring": "*",
+        "tecnickcom/tcpdf": "^6.11",
+        "setasign/fpdi": "^2.6.12",
+        "symfony/yaml": "^7.4.23",
         "jdz/data": "^2.0.4"
     },
     "require-dev": {
@@ -36,6 +38,15 @@
     "autoload-dev": {
         "psr-4": {
             "JDZ\\Pdf\\Tests\\": "tests"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-2q83-1815-s24b": "TCPDF < 7 follows redirects when it loads a remote file (SSRF): JDZ\\Pdf\\Pdf refuses remote files; tcpdf 7 changes the output and FPDI does not support it yet"
+                }
+            }
         }
     },
     "scripts": {

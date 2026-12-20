@@ -70,7 +70,7 @@ class ColorTest extends TestCase
     public static function valueShifts(): array
     {
         return [
-            'lighten a dark slate by 50' => ['#334455', 'lighten', 50, [127, 170, 212], '7FAAD4'],
+            'lighten a dark slate by 50' => ['#334455', 'lighten', 50, [128, 170, 213], '80AAD5'],
             'lighten grey by 20' => ['#808080', 'lighten', 20, [179, 179, 179], 'B3B3B3'],
             'lighten clamps at white' => ['#808080', 'lighten', 90, [255, 255, 255], 'FFFFFF'],
             'darken clamps at black' => ['#808080', 'darken', 90, [0, 0, 0], '000000'],
@@ -89,12 +89,12 @@ class ColorTest extends TestCase
     public static function hueSectors(): array
     {
         return [
-            'orange (0-60°)' => ['#FF8000', [127, 63, 0]],
-            'chartreuse (60-120°)' => ['#80FF00', [63, 127, 0]],
-            'spring green (120-180°)' => ['#00FF80', [0, 127, 64]],
-            'azure (180-240°)' => ['#0080FF', [0, 64, 127]],
-            'violet (240-300°)' => ['#8000FF', [63, 0, 127]],
-            'rose (300-360°)' => ['#FF0080', [127, 0, 64]],
+            'orange (0-60°)' => ['#FF8000', [128, 64, 0]],
+            'chartreuse (60-120°)' => ['#80FF00', [64, 128, 0]],
+            'spring green (120-180°)' => ['#00FF80', [0, 128, 64]],
+            'azure (180-240°)' => ['#0080FF', [0, 64, 128]],
+            'violet (240-300°)' => ['#8000FF', [64, 0, 128]],
+            'rose (300-360°)' => ['#FF0080', [128, 0, 64]],
         ];
     }
 
@@ -153,5 +153,42 @@ class ColorTest extends TestCase
         $red = (new Color('#CC0000'))->darken(50)->toArray();
         $this->assertLessThan(204, $red[0]);
         $this->assertSame([0, 0], [$red[1], $red[2]]);
+    }
+
+    // --- 1.2.0 ---
+
+    /** hsvToRgb() floats were truncated: a darken/lighten round trip drifted by one unit */
+    public static function roundTrips(): array
+    {
+        return [
+            'slate blue' => ['#336699', [51, 102, 153]],
+            'red' => ['#FF0000', [255, 0, 0]],
+            'grey' => ['#808080', [128, 128, 128]],
+        ];
+    }
+
+    #[DataProvider('roundTrips')]
+    public function testADarkenLightenRoundTripKeepsTheColor(string $hex, array $rgb): void
+    {
+        $this->assertSame($rgb, (new Color($hex))->darken(1)->lighten(1)->toArray());
+    }
+
+    /** an 8-digit hex was mis-read, more than 16 digits overflowed hexdec() (a warning on 8.5+) */
+    public static function badHex(): array
+    {
+        return [
+            'one digit' => ['#F'],
+            'four digits' => ['#1234'],
+            'eight digits' => ['#11223344'],
+            'twenty digits' => ['#FFFFFFFFFFFFFFFFFFFF'],
+            'no hex digit' => ['#zz'],
+        ];
+    }
+
+    #[DataProvider('badHex')]
+    public function testAHexOtherThanThreeOrSixDigitsIsRefused(string $hex): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new Color($hex);
     }
 }

@@ -13,6 +13,8 @@ use JDZ\Pdf\Toc;
 use JDZ\Pdf\BookText;
 
 /**
+ * A book being built: its optional table of contents and its translated strings.
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Book
@@ -20,6 +22,11 @@ class Book
   public ?Toc $toc;
   public BookText $text;
 
+  /**
+   * Starts with an empty string table in the default language.
+   *
+   * @param Toc|null $toc the table of contents to fill, null for none
+   */
   public function __construct(?Toc $toc = null)
   {
     $this->toc = $toc;

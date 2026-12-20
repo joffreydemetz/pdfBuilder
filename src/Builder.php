@@ -15,6 +15,10 @@ use JDZ\Utils\Data as jData;
 use Symfony\Component\Yaml\Yaml;
 
 /**
+ * Base of a PDF builder: holds the sources and target paths, the document data and a
+ * Helper, and loads the modelizer config files (<sourcesPath>config/modelizer.<name>.yml)
+ * with their inheritance.
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 abstract class Builder implements BuilderInterface
@@ -28,6 +32,10 @@ abstract class Builder implements BuilderInterface
   /** the config files being loaded, outermost first, to catch an inheritance loop */
   private array $loadingConfigFiles = [];
 
+  /**
+   * @param string $sourcesPath the sources folder, ending with a slash (config/ is appended as is)
+   * @param string $targetPath  the file build() writes the PDF to
+   */
   public function __construct(string $sourcesPath, string $targetPath, jData $data)
   {
     $this->sourcesPath = $sourcesPath;
@@ -36,55 +44,93 @@ abstract class Builder implements BuilderInterface
     $this->helper = new Helper();
   }
 
+  /**
+   * The sources folder, ending with a slash.
+   */
   public function getSourcesPath(): string
   {
     return $this->sourcesPath;
   }
 
+  /**
+   * @param string $sourcesPath ending with a slash: config file paths are appended to it as is
+   */
   public function setSourcesPath(string $sourcesPath): static
   {
     $this->sourcesPath = $sourcesPath;
     return $this;
   }
 
+  /**
+   * The file build() writes the PDF to.
+   */
   public function getTargetPath(): string
   {
     return $this->targetPath;
   }
 
+  /**
+   * Sets the file build() writes the PDF to.
+   */
   public function setTargetPath(string $targetPath): static
   {
     $this->targetPath = $targetPath;
     return $this;
   }
 
+  /**
+   * The document data given to the builder.
+   */
   public function getData(): jData
   {
     return $this->data;
   }
 
+  /**
+   * Replaces the document data.
+   */
   public function setData(jData $data): static
   {
     $this->data = $data;
     return $this;
   }
 
+  /**
+   * The helper created with the builder.
+   */
   public function getHelper(): Helper
   {
     return $this->helper;
   }
 
+  /**
+   * Whether a table of contents is wanted (false by default).
+   */
   public function getToc(): bool
   {
     return $this->toc;
   }
 
+  /**
+   * Asks for a table of contents or not. The flag is only stored: build() acts on it.
+   */
   public function withToc(bool $toc): static
   {
     $this->toc = $toc;
     return $this;
   }
 
+  /**
+   * The config of a modelizer merged with the files it inherits from. Inherited files
+   * are applied first, ancestors before descendants, and the modelizer's own values
+   * last; the colors and fonts maps are merged key by key and are always in the result.
+   * An unknown modelizer (no config file) loads the base config.
+   *
+   * @param string $modelizer the config name, e.g. "form" for config/modelizer.form.yml
+   * @return array<string, mixed>
+   * @throws \Exception on a circular inheritance
+   * @throws \Symfony\Component\Yaml\Exception\ParseException on invalid YAML
+   */
   protected function loadModelizerConfig(string $modelizer): array
   {
     $data = new jData();
@@ -134,11 +180,25 @@ abstract class Builder implements BuilderInterface
     return $data->all();
   }
 
+  /**
+   * The path of a modelizer config file: <sourcesPath>config/modelizer.<file>.yml.
+   */
   protected function modelizerConfigPath(string $file): string
   {
     return $this->sourcesPath . 'config/modelizer.' . $file . '.yml';
   }
 
+  /**
+   * Parses one modelizer config file (YAML, !php/const allowed) and resolves its
+   * inherits list recursively; the inherits key is removed from the result. A missing
+   * or empty file, or one that is not a map, gives [].
+   *
+   * @param array $inherits receives the names of the inherited files, deepest ancestors
+   *                        first, each name once
+   * @return array<string, mixed>
+   * @throws \Exception when a file inherits from a file being loaded up the chain
+   * @throws \Symfony\Component\Yaml\Exception\ParseException on invalid YAML
+   */
   protected function loadModelizerConfigFile(string $file, array &$inherits = []): array
   {
     $path = $this->modelizerConfigPath($file);

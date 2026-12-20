@@ -10,10 +10,14 @@
 namespace JDZ\Pdf;
 
 /**
+ * An RGB colour parsed from a hex code or an RGB triple, with lighten() and darken()
+ * working in HSV. $lightness holds the HSV value (V), not the HSL lightness.
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Color
 {
+  /** The hex code without "#", upper case (e.g. "FF8800"); unset until parse(). */
   public string $name;
   private string $hex;
   private int $r;
@@ -23,6 +27,11 @@ class Color
   private float $saturation;
   private float $lightness;
 
+  /**
+   * @param array|string|null $value a hex code or an RGB triple, see parse(); an empty
+   *                                value leaves the colour unset until parse()
+   * @throws \InvalidArgumentException for a hex code that is not 3 or 6 digits
+   */
   public function __construct(array|string|null $value = null)
   {
     if ($value) {
@@ -30,6 +39,15 @@ class Color
     }
   }
 
+  /**
+   * Sets the colour. In a hex code, every character that is not a hex digit ("#"
+   * included) is ignored and 3 digits are doubled ("F80" = "FF8800"). The values of an
+   * RGB triple are rounded to integers, not clamped to 0-255.
+   *
+   * @param array{0: int|float, 1: int|float, 2: int|float}|string $value
+   * @return static
+   * @throws \InvalidArgumentException for a hex code that is not 3 or 6 digits
+   */
   public function parse(array|string $value)
   {
     if (\is_string($value)) {
@@ -52,6 +70,14 @@ class Color
     return $this;
   }
 
+  /**
+   * Raises the HSV value (brightness) by $percent points, capped at 100, keeping hue
+   * and saturation; the RGB result is rounded. A colour already at full value (e.g.
+   * pure red) does not change.
+   *
+   * @param int $percent 1 to 99; any other value does nothing
+   * @return static
+   */
   public function lighten(int $percent)
   {
     if ($percent > 0 && $percent < 100) {
@@ -66,6 +92,13 @@ class Color
     return $this;
   }
 
+  /**
+   * Lowers the HSV value (brightness) by $percent points, down to 0 (black), keeping
+   * hue and saturation; the RGB result is rounded.
+   *
+   * @param int $percent 1 to 99; any other value does nothing
+   * @return static
+   */
   public function darken(int $percent)
   {
     if ($percent > 0 && $percent < 100) {
@@ -81,6 +114,9 @@ class Color
     return $this;
   }
 
+  /**
+   * @return array{0: int, 1: int, 2: int} the RGB triple, 0-255 each
+   */
   public function toArray(): array
   {
     return [$this->r, $this->g, $this->b];
@@ -88,9 +124,11 @@ class Color
 
   private function fromArray(array $rgb): void
   {
-    $this->r = (int)$rgb[0];
-    $this->g = (int)$rgb[1];
-    $this->b = (int)$rgb[2];
+    // hsvToRgb() gives floats: rounded, not truncated, so a darken/lighten round trip keeps the colour;
+    // 6 decimals first, so 212.49999999999997 (5/6 * 255) is 213 on every PHP version (8.4 changed round())
+    $this->r = (int)round(round((float)$rgb[0], 6));
+    $this->g = (int)round(round((float)$rgb[1], 6));
+    $this->b = (int)round(round((float)$rgb[2], 6));
   }
 
   private function fromHex(string $hex): void
@@ -104,18 +142,19 @@ class Color
 
   private function hexToRgb(string $hex): array
   {
-    $hex = preg_replace("/[^0-9A-Fa-f]/", "", $hex);
+    $digits = (string)preg_replace("/[^0-9A-Fa-f]/", "", $hex);
 
-    if (strlen($hex) === 3) {
-      $r = hexdec(str_repeat(substr($hex, 0, 1), 2));
-      $g = hexdec(str_repeat(substr($hex, 1, 1), 2));
-      $b = hexdec(str_repeat(substr($hex, 2, 1), 2));
-    } else {
-      $colorVal = hexdec($hex);
-      $r = 0xFF & ($colorVal >> 0x10);
-      $g = 0xFF & ($colorVal >> 0x8);
-      $b = 0xFF & $colorVal;
+    if (strlen($digits) === 3) {
+      $digits = $digits[0] . $digits[0] . $digits[1] . $digits[1] . $digits[2] . $digits[2];
     }
+
+    if (strlen($digits) !== 6) {
+      throw new \InvalidArgumentException('A colour is 3 or 6 hex digits, got "' . $hex . '"');
+    }
+
+    $r = hexdec(substr($digits, 0, 2));
+    $g = hexdec(substr($digits, 2, 2));
+    $b = hexdec(substr($digits, 4, 2));
 
     return [
       (int)$r,
@@ -155,7 +194,7 @@ class Color
     $del_B = ((($var_Max - $var_B) / 6) + ($del_Max / 2)) / $del_Max;
     if ($var_R == $var_Max) $h = $del_B - $del_G;
     else if ($var_G == $var_Max) $h = (1 / 3) + $del_R - $del_B;
-    else if ($var_B == $var_Max) $h = (2 / 3) + $del_G - $del_R;
+    else $h = (2 / 3) + $del_G - $del_R; // $var_B is the max
     if ($h < 0) $h++;
     if ($h > 1) $h--;
 

@@ -12,12 +12,21 @@ namespace JDZ\Pdf\Modelizer;
 use JDZ\Pdf\Modelizer;
 
 /**
- * - PDF file includer
+ * - PDF file includer: page 1 of the PDF file in the incPdf data key, imported
+ *   with FPDI and placed on the page.
  * 
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class PdfModelizer extends Modelizer
 {
+  /**
+   * Imports page 1 of incPdf (its MediaBox) and places it at the top-left corner at its
+   * own size (FPDI's useTemplate() defaults), then sets a page mark so that borders and
+   * fills drawn afterwards go over it.
+   *
+   * @throws \InvalidArgumentException when the file cannot be opened (FPDI)
+   * @throws \setasign\Fpdi\PdfParser\PdfParserException when it cannot be parsed
+   */
   public function Page()
   {
     $pdf_file = $this->data->get('incPdf');

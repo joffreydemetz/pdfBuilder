@@ -6,10 +6,10 @@ Provides a **Builder/Modelizer** pattern for generating multi-page PDFs with YAM
 
 ## Requirements
 
-- PHP >= 8.2
-- [TCPDF](https://github.com/tecnickcom/TCPDF) ^6.3
-- [FPDI](https://www.setasign.com/products/fpdi/about/) ^2.6
-- [Symfony YAML](https://symfony.com/doc/current/components/yaml.html) ^7.4
+- PHP >= 8.2 (tested on 8.2 to 8.6), with `ext-gd` and `ext-mbstring`
+- [TCPDF](https://github.com/tecnickcom/TCPDF) ^6.11
+- [FPDI](https://www.setasign.com/products/fpdi/about/) ^2.6.12
+- [Symfony YAML](https://symfony.com/doc/current/components/yaml.html) ^7.4.23
 - [jdz/data](https://github.com/joffreydemetz/data) ^2.0.4 (`JDZ\Utils\Data`, which `Builder` and `Data` build on; `getFloat()` reads the measures)
 
 ## Installation
@@ -17,6 +17,26 @@ Provides a **Builder/Modelizer** pattern for generating multi-page PDFs with YAM
 ```bash
 composer require jdz/pdfbuilder
 ```
+
+### TCPDF advisory
+
+TCPDF 6 fetches the URLs it is given and follows redirects ([GHSA-w76r-cf73-c2vx](https://github.com/tecnickcom/TCPDF/security/advisories/GHSA-w76r-cf73-c2vx), fixed in TCPDF 7 only). `Pdf` refuses every remote file (`Pdf::isRemoteFile()`): `Image()` returns `false` and an `<img>` or `<link>` with a URL in `writeHTML()` is skipped, so TCPDF requests nothing. Draw images from local files.
+
+Composer 2.10 blocks every TCPDF 6 release because of that advisory. In the project that requires this package, ignore it with its reason:
+
+```json
+"config": {
+    "policy": {
+        "advisories": {
+            "ignore-id": {
+                "PKSA-2q83-1815-s24b": "TCPDF 6 SSRF: jdz/pdfbuilder refuses remote files"
+            }
+        }
+    }
+}
+```
+
+The package stays on TCPDF 6 for now: TCPDF 7 changes the rendering (fonts, units, HTML spacing) and FPDI does not support it yet.
 
 ### PDF 1.5+ support (optional)
 
@@ -63,7 +83,7 @@ Once installed, FPDI automatically detects the parser and enables PDF 1.5+ suppo
 |-----------|---------|
 | `ImageModelizer` | Renders a full-page image scaled to page width. |
 | `PdfModelizer` | Includes pages from an existing PDF file via FPDI. |
-| `FormAbstractModelizer` | Provides form building helpers: text fields, checkboxes, radio buttons, signatures. |
+| `FormAbstractModelizer` | Provides form building helpers: text fields, checkboxes, a signature box and the "fait à" line. |
 
 ### Supporting classes
 
@@ -226,6 +246,8 @@ $pdf->set('font', (object)[
 ]);
 ```
 
+`set('font', …)` is special-cased: it calls TCPDF's `AddFont()` once per style (`null` = regular) instead of storing a property.
+
 Font definition files (TCPDF PHP font files) go in the folder TCPDF reads fonts from: define `K_PATH_FONTS` before TCPDF loads, as `examples/autoload.php` does (it points at `examples/resources/fonts/`). The examples ship Helvetica, Courier, Montserrat, and Merienda.
 
 ## Color manipulation
@@ -237,7 +259,14 @@ $color->lighten(20);
 $lightTheme = $color->toArray(); // [r, g, b]
 ```
 
-The `Color` class supports hex-to-RGB conversion, HSV transformations, and `lighten()`/`darken()` methods.
+A `Color` takes a 3- or 6-digit hex (`#FFF`, `#FF8800`; anything else throws `\InvalidArgumentException`) or an `[r, g, b]` array. `lighten()` and `darken()` shift the colour's HSV **value** (its brightness, not the HSL lightness) by a percent between 1 and 99; the result is rounded to whole RGB units.
+
+## Helpers worth knowing
+
+- `$this->liToDash($html)` (protected, in a modelizer) turns `<li>` items into `<p> - …</p>` paragraphs and drops `<ul>`, for TCPDF's list rendering.
+- `Helper::imageSize($path, $maxW, $maxH)` returns `['w' => mm, 'h' => mm, 'path' => …]` for a local image fitted in the caps (mm); `Helper::getImageInfos($path)` gives its pixel size and resolution.
+- `BookText::sprintf($key, ...$args)` fills `[[%1:label]]` placeholders (the label is only a reminder: `[[%1:name]]` becomes `%1$s`).
+- Page numbers: a modelizer appends `(object)['page' => $this->pdf->getPage(), 'format' => 'Page %page% / %total%', 'x' => …, 'y' => …, 'w' => …, 'h' => …]` to `$this->pagePlaceholders`; `toPdf()` writes each one on its page once the document is complete, `%total%` being the page count.
 
 ## Examples
 
@@ -267,7 +296,7 @@ vendor/bin/phpunit
 
 ## Changelog
 
-- **1.1.2** (2026-10-11) — every measure is read as a float through `jdz/data`'s `getFloat()` (`borderWidth: 0.1` was 0, `px2pt` of 7.5 was 7, a numeric string works); `Helper::imageSize()` meets a binding cap exactly (a 10 mm cap gave 9.88 mm: the box was rounded to whole pixels first), applies both caps (the width cap was ignored once the height cap applied) and converts each axis with its own resolution (they were swapped); `%total%` is the number of pages (it counted the placeholders); `setFormFieldFulllength()` stacks its inputs 17 px apart (17 then 18); an unknown modelizer loads `base` (it was an empty config, no colours, no fonts). Requires `jdz/data ^2.0.4`.
+See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) lists what 2.0.0 changes.
 
 ## License
 
