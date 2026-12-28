@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf;
 
 use JDZ\Pdf\Color;
@@ -40,14 +42,15 @@ class Data extends jData
      *
      * @param array<string, mixed> $properties
      */
-    public function sets(array $properties, bool $merge = true): self
+    public function sets(array $properties, bool $merge = true): static
     {
         if (isset($properties['colors'])) {
             foreach ((array) $properties['colors'] as $key => $value) {
                 if (!$value instanceof Color) {
-                    $value = new Color($value);
+                    // a hex code without quotes in YAML may be read as a number
+                    $value = new Color(is_array($value) ? $value : (string) $value);
                 }
-                $this->addColor($key, $value);
+                $this->addColor((string) $key, $value);
             }
             unset($properties['colors']);
         }
@@ -55,22 +58,22 @@ class Data extends jData
         if (isset($properties['fonts'])) {
             foreach ((array) $properties['fonts'] as $key => $value) {
                 if (!$value instanceof Font) {
-                    $value = new Font($value);
+                    $value = new Font((string) $value);
                 }
-                $this->addFont($key, $value);
+                $this->addFont((string) $key, $value);
             }
             unset($properties['fonts']);
         }
 
-        return parent::sets($properties, $merge);
+        parent::sets($properties, $merge);
+
+        return $this;
     }
 
     /**
      * Registers a colour under a name, replacing one already there.
-     *
-     * @return static
      */
-    public function addColor(string $name, Color $color)
+    public function addColor(string $name, Color $color): static
     {
         $this->colors->set($name, $color);
         return $this;
@@ -78,10 +81,8 @@ class Data extends jData
 
     /**
      * Registers a font under a name, replacing one already there.
-     *
-     * @return static
      */
-    public function addFont(string $name, Font $font)
+    public function addFont(string $name, Font $font): static
     {
         $this->fonts->set($name, $font);
         return $this;
@@ -146,7 +147,7 @@ class Data extends jData
                 $this->addColor($key, new Color($key));
             }
         } elseif (null !== ($value = $this->get($key))) {
-            return $this->getColor($value);
+            return $this->getColor((string) $value);
         }
 
         if (!$this->colors->has($key)) {
@@ -192,7 +193,7 @@ class Data extends jData
     {
         if (!$this->fonts->has($name)) {
             if (null !== ($k = $this->get($name))) {
-                return $this->getFont($k, $style);
+                return $this->getFont((string) $k, $style);
             }
 
             // the default font is the fallback, when there is one (this used to recurse forever)

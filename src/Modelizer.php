@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf;
 
 use JDZ\Pdf\Pdf;
@@ -24,8 +26,6 @@ use JDZ\Pdf\Helper;
  */
 class Modelizer
 {
-    protected Pdf $pdf;
-    protected Data $data;
     protected Helper $helper;
 
     protected string $name = 'blank';
@@ -41,10 +41,10 @@ class Modelizer
      */
     protected array $pagePlaceholders = [];
 
-    public function __construct(Pdf $pdf, Data $data)
-    {
-        $this->pdf = $pdf;
-        $this->data = $data;
+    public function __construct(
+        protected Pdf $pdf,
+        protected Data $data,
+    ) {
         $this->helper = new Helper();
     }
 
@@ -57,24 +57,23 @@ class Modelizer
      * no vertical space around <p> in HTML. Stores pageWidth (the page width less two
      * pagePadding, mm) in the data.
      *
-     * @throws \Exception from Data::px2mm() when marginTop or marginBottom is needed and
-     *                    neither it nor pagePadding holds a number
+     * @throws \Exception when marginTop or marginBottom is needed and neither it nor
+     *                    pagePadding holds a number
      */
     public function load(): void
     {
-        $PDF_MARGIN_BOTTOM = null;
+        $padding = $this->data->getFloat('pagePadding');
+        $bottom = null;
 
         if (true === $this->loadWithPdfMargins) {
-            $basePadding = $this->data->get('pagePadding');
-            $PDF_MARGIN_TOP = $this->data->px2mm('marginTop', $basePadding);
-            $PDF_MARGIN_BOTTOM = $this->data->px2mm('marginBottom', $basePadding);
+            $bottom = $this->margin('marginBottom');
 
-            $this->pdf->SetMargins($basePadding, $PDF_MARGIN_TOP, $basePadding);
+            $this->pdf->SetMargins($padding, $this->margin('marginTop'), $padding);
         }
 
         if (true === $this->autoPageBreak) {
-            // without the margins step the PDF keeps its own break margin (this was an undefined variable)
-            $this->pdf->SetAutoPageBreak(true, $PDF_MARGIN_BOTTOM ?? $this->pdf->getBreakMargin());
+            // without the margins step the PDF keeps its own break margin
+            $this->pdf->SetAutoPageBreak(true, $bottom ?? $this->pdf->getBreakMargin());
         }
 
         $this->pdf->setPrintHeader($this->printHeader);
@@ -89,11 +88,7 @@ class Modelizer
             ],
         ]);
 
-        $pageWidth = $this->pdf->getPageWidth();
-        $pageWidth -= $this->data->get('pagePadding');
-        $pageWidth -= $this->data->get('pagePadding');
-
-        $this->data->set('pageWidth', $pageWidth);
+        $this->data->set('pageWidth', $this->pdf->getPageWidth() - 2 * $padding);
     }
 
     /**
@@ -104,11 +99,11 @@ class Modelizer
      * applied), right-aligned on a filled cell in pageNbFont at pageNbSize px in
      * pageNbColor, and moves back to the last page.
      */
-    public function toPdf()
+    public function toPdf(): void
     {
         $this->loadPageDimensions();
 
-        $this->pdf->set('izModel', $this);
+        $this->pdf->izModel = $this;
 
         $this->pdf->AddPage();
         $this->Page();
@@ -126,7 +121,7 @@ class Modelizer
                 $placeholder->text = str_replace('%total%', (string) $total, $placeholder->text);
 
                 $this->pdf->SetTextColorArray($this->data->getColor('pageNbColor'));
-                $this->pdf->SetFont($this->data->get('pageNbFont'), '', $this->data->px2pt('pageNbSize'));
+                $this->pdf->SetFont((string) $this->data->get('pageNbFont'), '', $this->data->px2pt('pageNbSize'));
                 $this->pdf->setX($placeholder->x);
                 $this->pdf->setY($placeholder->y, false);
                 $this->pdf->Cell($placeholder->w, $placeholder->h, $placeholder->text, 0, 0, 'R', true, '', 0, false, 'T', 'M');
@@ -139,18 +134,18 @@ class Modelizer
     /**
      * Draws the page header; called by Pdf::Header(). Draws nothing here.
      */
-    public function Header() {}
+    public function Header(): void {}
 
     /**
      * Draws the page footer; called by Pdf::Footer(). Draws nothing here.
      */
-    public function Footer() {}
+    public function Footer(): void {}
 
     /**
      * Draws the content, from the page toPdf() has just added; it may add more pages.
      * Draws nothing here.
      */
-    public function Page() {}
+    public function Page(): void {}
 
     /**
      * Sets the left and right margins to pagePadding (mm) and the top one to marginTop
@@ -159,16 +154,12 @@ class Modelizer
      * @param int|float|null $top a minimum top margin in mm; null or 0 for none
      * @throws \Exception when neither marginTop nor pagePadding holds a number
      */
-    protected function setPdfMargins($top = null): void
+    protected function setPdfMargins(int|float|null $top = null): void
     {
-        $basePadding = $this->data->get('pagePadding');
-        $topMargin = $this->data->px2mm('marginTop', $basePadding);
+        $padding = $this->data->getFloat('pagePadding');
+        $margin = $this->margin('marginTop');
 
-        if ($top) {
-            $topMargin = max($topMargin, $top);
-        }
-
-        $this->pdf->SetMargins($basePadding, $topMargin, $basePadding);
+        $this->pdf->SetMargins($padding, $top ? max($margin, $top) : $margin, $padding);
     }
 
     /**
@@ -178,15 +169,26 @@ class Modelizer
      * @param int|float|null $bottom a minimum bottom margin in mm; null or 0 for none
      * @throws \Exception when neither marginBottom nor pagePadding holds a number
      */
-    protected function setPdfPagebreak($bottom = null)
+    protected function setPdfPagebreak(int|float|null $bottom = null): void
     {
-        $bottomMargin = $this->data->px2mm('marginBottom', $this->data->get('pagePadding'));
+        $margin = $this->margin('marginBottom');
 
-        if ($bottom) {
-            $bottomMargin = max($bottomMargin, $bottom);
+        $this->pdf->SetAutoPageBreak(true, $bottom ? max($margin, $bottom) : $margin);
+    }
+
+    /**
+     * A top or bottom margin in mm: the key in px converted, else pagePadding, which is
+     * in mm already.
+     *
+     * @throws \Exception from Data::px2mm() when neither holds a number
+     */
+    private function margin(string $key): int|float
+    {
+        if (!is_numeric($this->data->get($key)) && is_numeric($this->data->get('pagePadding'))) {
+            return $this->data->getFloat('pagePadding');
         }
 
-        $this->pdf->SetAutoPageBreak(true, $bottomMargin);
+        return $this->data->px2mm($key);
     }
 
     /**
@@ -194,12 +196,12 @@ class Modelizer
      * availableHeight (the page height less the top and bottom margins) and offsetLeft
      * (half of availableWidth).
      */
-    protected function loadPageDimensions()
+    protected function loadPageDimensions(): void
     {
         $margins = $this->pdf->getMargins();
 
-        $availableWidth  = $this->data->get('pageWidth');
-        $availableHeight = $this->pdf->get('h') - $margins['top'] - $margins['bottom'];
+        $availableWidth  = $this->data->getFloat('pageWidth');
+        $availableHeight = $this->pdf->getPageHeight() - $margins['top'] - $margins['bottom'];
         $offsetLeft      = $availableWidth / 2;
 
         $this->data->set('availableWidth', $availableWidth);
@@ -214,7 +216,7 @@ class Modelizer
      * @return array{0: int, 1: int, 2: int}
      * @throws \Exception when neither $key nor black is registered
      */
-    protected function lightColorArray(string $key, int $value)
+    protected function lightColorArray(string $key, int $value): array
     {
         $color = $this->data->getColorObject($key);
         $color->lighten($value);

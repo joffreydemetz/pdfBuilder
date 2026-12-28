@@ -229,28 +229,16 @@ class CvBuilder extends Builder
         $pdf->SetCreator('Me');
         $pdf->SetAuthor('Me');
         $pdf->SetKeywords('jobboard, curriculum vitae, cv, candidat');
-        $pdf->set('izPageNoShow', false);
-        $pdf->set('izSourcesPath', $this->sourcesPath);
+        $pdf->izPageNoShow = false;
+        $pdf->izSourcesPath = $this->sourcesPath;
 
-        $pdf->set('font', (object) [
-            'name' => 'montserrat',
-            'styles' => [null, 'B', 'I', 'BI'],
-        ]);
+        $pdf->addFontStyles('montserrat', ['', 'B', 'I', 'BI']);
 
-        $pdf->set('font', (object) [
-            'name' => 'montserratblack',
-            'styles' => [null, 'I'],
-        ]);
+        $pdf->addFontStyles('montserratblack', ['', 'I']);
 
-        $pdf->set('font', (object) [
-            'name' => 'montserratmedium',
-            'styles' => [null, 'B'],
-        ]);
+        $pdf->addFontStyles('montserratmedium', ['', 'B']);
 
-        $pdf->set('font', (object) [
-            'name' => 'montserratlight',
-            'styles' => [null, 'I'],
-        ]);
+        $pdf->addFontStyles('montserratlight', ['', 'I']);
 
         $modelizerData = new Data();
         $modelizerData->sets($this->loadModelizerConfig('cv'));

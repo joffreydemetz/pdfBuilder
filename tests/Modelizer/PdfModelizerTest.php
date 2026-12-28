@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Tests\Modelizer;
 
 use JDZ\Pdf\Data;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Tests;
 
 use JDZ\Pdf\Data;
@@ -96,7 +98,7 @@ class ModelizerTest extends TestCase
 
         $margins = $this->pdf->getMargins();
         $this->assertSame(
-            [10, 10, $this->helper->px2mm(20), $this->helper->px2mm(15)],
+            [10.0, 10.0, $this->helper->px2mm(20), $this->helper->px2mm(15)],
             [$margins['left'], $margins['right'], $margins['top'], $margins['bottom']],
         );
         $this->assertTrue($this->pdf->getAutoPageBreak());
@@ -226,7 +228,7 @@ class ModelizerTest extends TestCase
         $this->createModelizer()->exposeSetPdfMargins($top);
 
         $margins = $this->pdf->getMargins();
-        $this->assertSame([10, $expectedTop, 10], [$margins['left'], $margins['top'], $margins['right']]);
+        $this->assertSame([10.0, $expectedTop, 10.0], [$margins['left'], $margins['top'], $margins['right']]);
     }
 
     public static function pagebreakOverrides(): array
@@ -304,5 +306,32 @@ class ModelizerTest extends TestCase
             '<link rel="x"><p> - Item</p>',
             $this->createModelizer()->exposeLiToDash('<link rel="x"><ul class="a" id="b"><li>Item</li></ul>'),
         );
+    }
+
+    // --- 2.0.0 ---
+
+    /** pagePadding is in mm: it was read as px, so a padding of 10 gave a top margin of 3.5 mm */
+    public function testThePaddingIsTheTopAndBottomMarginInMm(): void
+    {
+        $this->data->set('marginTop', null)->set('marginBottom', null)->set('pagePadding', '12.5');
+        $modelizer = $this->createModelizer();
+        $margins = fn(): array => array_intersect_key($this->pdf->getMargins(), array_flip(['left', 'top', 'right', 'bottom']));
+
+        $modelizer->load();
+        $this->assertEquals(['left' => 12.5, 'top' => 12.5, 'right' => 12.5, 'bottom' => 12.5], $margins());
+        $this->assertEqualsWithDelta($this->pdf->getPageWidth() - 25, $this->data->get('pageWidth'), 1e-9);
+
+        $modelizer->exposeSetPdfMargins(20);
+        $modelizer->exposeSetPdfPagebreak(5);
+        $this->assertEquals(['left' => 12.5, 'top' => 20, 'right' => 12.5, 'bottom' => 12.5], $margins());
+    }
+
+    public function testAMarginWithoutAnyNumberThrows(): void
+    {
+        $this->data->set('marginBottom', null)->set('pagePadding', null);
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('marginBottom');
+        $this->createModelizer()->load();
     }
 }

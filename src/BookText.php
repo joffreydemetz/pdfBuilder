@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf;
 
 /**
@@ -18,7 +20,7 @@ namespace JDZ\Pdf;
  */
 class BookText
 {
-    public const DEFAULT_LANGUAGE = 'en';
+    public const string DEFAULT_LANGUAGE = 'en';
 
     /** @var list<string> the language codes setLanguage() accepts */
     protected array $availableLanguages = ['fr', 'en', 'it'];
@@ -31,7 +33,7 @@ class BookText
      *
      * @param list<string> $availableLanguages language codes
      */
-    public function setAvailableLanguages(array $availableLanguages): self
+    public function setAvailableLanguages(array $availableLanguages): static
     {
         $this->availableLanguages = $availableLanguages;
         return $this;
@@ -40,7 +42,7 @@ class BookText
     /**
      * Adds a language setLanguage() accepts.
      */
-    public function addAvailableLanguage(string $availableLanguage): self
+    public function addAvailableLanguage(string $availableLanguage): static
     {
         $this->availableLanguages[] = $availableLanguage;
         return $this;
@@ -50,7 +52,7 @@ class BookText
      * Selects the language get() reads first. An empty or unavailable language selects
      * the default one (en).
      */
-    public function setLanguage(string $language): self
+    public function setLanguage(string $language): static
     {
         if ($language && in_array($language, $this->availableLanguages)) {
             $this->language = $language;
@@ -66,7 +68,7 @@ class BookText
      *
      * @param array<string, string> $strings upper-case KEY => text (get() upper-cases the key it looks up)
      */
-    public function addStrings(string $lang, array $strings): self
+    public function addStrings(string $lang, array $strings): static
     {
         if (!isset($this->data[$lang])) {
             $this->data[$lang] = [];
@@ -108,7 +110,6 @@ class BookText
      */
     public function plural(string $k, int $num = 0): string
     {
-        $num = (int) $num;
         if ($num > 1) {
             return $num . ' ' . $this->get($k . '_MORE');
         }
@@ -123,7 +124,6 @@ class BookText
      */
     public function pluralSimple(string $k, int $num = 0): string
     {
-        $num = (int) $num;
         if ($num > 1) {
             return $this->get($k . '_MORE');
         }
@@ -139,29 +139,23 @@ class BookText
      * (the label is only a hint for translators); it becomes %n$s. Other sprintf()
      * specifiers in the text are applied too, so a literal % is written %%.
      *
-     * @param string $k the key; the values follow as extra arguments
+     * @param string $k      the key
+     * @param mixed  ...$args the values
      * @throws \ArgumentCountError when the text has more placeholders than values given
      * @throws \ValueError when the text holds an unknown sprintf() specifier (a lone %)
      */
-    public function sprintf(string $k): string
+    public function sprintf(string $k, mixed ...$args): string
     {
-        $args = func_get_args();
-        $count = count($args);
-        if ($count > 0) {
-            $args[0] = $this->get($k);
-            $args[0] = preg_replace('/\[\[%([0-9]+):[^\]]*\]\]/', '%\1$s', $args[0]);
-            return call_user_func_array('sprintf', $args);
-        }
-        return '';
+        return sprintf((string) preg_replace('/\[\[%([0-9]+):[^\]]*\]\]/', '%\1$s', $this->get($k)), ...array_values($args));
     }
 
     /**
      * Prints what sprintf() builds, [[%n:name]] placeholders included, and returns it
      * (it skipped the placeholders and returned the byte count).
      */
-    public function printf(string $k): string
+    public function printf(string $k, mixed ...$args): string
     {
-        $text = $this->sprintf(...func_get_args());
+        $text = $this->sprintf($k, ...$args);
         echo $text;
 
         return $text;

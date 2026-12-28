@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf;
 
 use JDZ\Pdf\Modelizer;
@@ -14,7 +16,7 @@ use setasign\Fpdi\Tcpdf\Fpdi;
 
 /**
  * FPDI bridge: TCPDF 6 with FPDI 2 page import, plus a page-number offset, a header
- * and footer drawn by the current Modelizer, generic get()/set() of properties, and
+ * and footer drawn by the current Modelizer, state shared by the modelizers (iz…), and
  * no fetching of remote files.
  *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
@@ -36,14 +38,22 @@ class Pdf extends Fpdi
 
     /**
      * The TCPDF constructor (defaults from TCPDF's config: portrait, mm, A4), then the
-     * creator, the default monospaced font, an image scale of 1.25, a JPEG quality of
-     * 100 and an English, left-to-right, UTF-8 language array.
+     * default monospaced font, an image scale of 1.25, a JPEG quality of 100 and an
+     * English, left-to-right, UTF-8 language array.
+     *
+     * @param string|array<mixed> $format a TCPDF page format name, or [width, height]
      */
-    public function __construct($orientation = PDF_PAGE_ORIENTATION, $unit = PDF_UNIT, $format = PDF_PAGE_FORMAT, $unicode = true, $encoding = 'UTF-8', $diskcache = false, $pdfa = false)
-    {
+    public function __construct(
+        string $orientation = PDF_PAGE_ORIENTATION,
+        string $unit = PDF_UNIT,
+        string|array $format = PDF_PAGE_FORMAT,
+        bool $unicode = true,
+        string $encoding = 'UTF-8',
+        bool $diskcache = false,
+        int|bool $pdfa = false,
+    ) {
         parent::__construct($orientation, $unit, $format, $unicode, $encoding, $diskcache, $pdfa);
 
-        $this->SetCreator('Callisto Framework');
         $this->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
         $this->setImageScale(1.25);
         $this->setJPEGQuality(100);
@@ -69,21 +79,18 @@ class Pdf extends Fpdi
      * TCPDF::AddPage(), then sets izOnLeft to true. TCPDF's automatic page breaks go
      * through it too.
      */
-    public function AddPage($orientation = '', $format = '', $keepmargins = false, $tocpage = false)
+    public function AddPage($orientation = '', $format = '', $keepmargins = false, $tocpage = false): void
     {
         parent::AddPage($orientation, $format, $keepmargins, $tocpage);
 
-        $this->set('izOnLeft', true);
+        $this->izOnLeft = true;
     }
 
     /**
      * The current page number less izPageNoOffset: 0 or negative on the pages before
-     * the numbering. TCPDF also calls it: Bookmark() and setDestination() without a page
-     * use it as their page.
-     *
-     * @return int
+     * the numbering. The physical page is getPage().
      */
-    public function PageNo()
+    public function PageNo(): int
     {
         return parent::PageNo() - $this->izPageNoOffset;
     }
@@ -96,31 +103,27 @@ class Pdf extends Fpdi
      * @param int|float        $h height in the user unit (mm)
      * @param int|float|string $y the top of the block, '' for the current Y
      */
-    public function pageHoldsEnoughSpace($h = 0, $y = '', $addpage = true): bool
+    public function pageHoldsEnoughSpace(int|float $h = 0, int|float|string $y = '', bool $addpage = true): bool
     {
-        return $this->checkPageBreak($h, $y, $addpage) ? false : true;
+        return !$this->checkPageBreak($h, $y, $addpage);
     }
 
     /**
      * Called by TCPDF on each page when the header is printed: the current modelizer
      * draws it, if there is one.
      */
-    public function Header()
+    public function Header(): void
     {
-        if (null !== $this->izModel) {
-            $this->izModel->Header();
-        }
+        $this->izModel?->Header();
     }
 
     /**
      * Called by TCPDF on each page when the footer is printed: the current modelizer
      * draws it, if there is one.
      */
-    public function Footer()
+    public function Footer(): void
     {
-        if (null !== $this->izModel) {
-            $this->izModel->Footer();
-        }
+        $this->izModel?->Footer();
     }
 
     /**
@@ -128,7 +131,7 @@ class Pdf extends Fpdi
      * `<link href>` in writeHTML()) and follows redirects: a remote file is
      * reported missing, so nothing is requested.
      */
-    protected function fileExists($file)
+    protected function fileExists($file): bool
     {
         if (self::isRemoteFile((string) $file)) {
             return false;
@@ -142,7 +145,7 @@ class Pdf extends Fpdi
      *
      * @return string|false The content, false when the file cannot be read or is remote.
      */
-    protected function getCachedFileContents($file)
+    protected function getCachedFileContents($file): string|false
     {
         if (self::isRemoteFile((string) $file)) {
             return false;
@@ -157,7 +160,7 @@ class Pdf extends Fpdi
      *
      * @throws \InvalidArgumentException for a remote file
      */
-    protected function getPdfReaderId($file, array $parserParams = [])
+    protected function getPdfReaderId($file, array $parserParams = []): string
     {
         if (\is_string($file) && self::isRemoteFile($file)) {
             throw new \InvalidArgumentException('A source PDF must be a local file, not a remote one: ' . $file);
@@ -167,38 +170,37 @@ class Pdf extends Fpdi
     }
 
     /**
-     * A property of the PDF, TCPDF's protected ones included (e.g. "w", "h": the page
-     * size in the user unit).
+     * Registers the styles of a font family with AddFont(), from the TCPDF font files of
+     * K_PATH_FONTS.
      *
-     * @return mixed the value; $default when the property is unset or null
+     * @param list<string> $styles TCPDF style letters: '' for regular, 'B', 'I', 'BI'
      */
-    public function get(string $k, $default = null)
+    public function addFontStyles(string $family, array $styles = ['']): static
     {
-        return isset($this->{$k}) ? $this->{$k} : $default;
-    }
-
-    /**
-     * Sets a property of the PDF, TCPDF's protected ones included. "font" is special:
-     * nothing is stored, $v->name is registered with AddFont() once per entry of
-     * $v->styles (null meaning regular).
-     *
-     * @param mixed $v the value; for "font", an object{name: string, styles: list<?string>}
-     * @return static
-     */
-    public function set(string $k, $v = null)
-    {
-        if ('font' === $k) {
-            foreach ($v->styles as $style) {
-                if ($style === null) {
-                    $style = '';
-                }
-
-                $this->AddFont($v->name, $style);
-            }
-        } else {
-            $this->{$k} = $v;
+        foreach ($styles as $style) {
+            $this->AddFont($family, $style);
         }
 
         return $this;
+    }
+
+    /**
+     * TCPDF::Bookmark(); without a page, the bookmark is on the current one, whatever
+     * izPageNoOffset is.
+     */
+    public function Bookmark($txt, $level = 0, $y = -1, $page = '', $style = '', $color = [0, 0, 0], $x = -1, $link = ''): void
+    {
+        parent::Bookmark($txt, $level, $y, empty($page) ? $this->getPage() : $page, $style, $color, $x, $link);
+    }
+
+    /**
+     * TCPDF::setDestination(); without a page, the destination is on the current one,
+     * whatever izPageNoOffset is.
+     *
+     * @return string|false the encoded name, false when it is empty
+     */
+    public function setDestination($name, $y = -1, $page = '', $x = -1): string|false
+    {
+        return parent::setDestination($name, $y, empty($page) ? $this->getPage() : $page, $x);
     }
 }

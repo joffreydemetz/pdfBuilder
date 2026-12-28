@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Modelizer;
 
 use JDZ\Pdf\Modelizer;
@@ -28,13 +30,13 @@ abstract class FormAbstractModelizer extends Modelizer
      * @param float|null $width the length of the rule in mm, null for widthInside
      * @return float the new Y
      */
-    protected function toNextRow(&$lastY, $width = null)
+    protected function toNextRow(int|float &$lastY, int|float|null $width = null): int|float
     {
         if ($width === null) {
-            $width = $this->data->get('widthInside');
+            $width = $this->data->getFloat('widthInside');
         }
 
-        $x = $this->data->get('insidePadding') + $this->data->px2mm('insideX_Pad');
+        $x = $this->data->getFloat('insidePadding') + $this->data->px2mm('insideX_Pad');
         $y = $this->pdf->GetY();
         $this->pdf->Line($x, $y, $x + $width, $y, $this->helper->border($this->data->getBorderWidth(0.1), $this->data->getColor('black')));
         $y = $lastY + $this->data->px2mm('rowHeight');
@@ -49,10 +51,10 @@ abstract class FormAbstractModelizer extends Modelizer
      *
      * @param string $color a colour name, data key or hex code (Data::getColor())
      */
-    protected function setTitle($title, $color = 'themeColor')
+    protected function setTitle(string $title, string $color = 'themeColor'): void
     {
         $y = $this->pdf->GetY();
-        $x = $this->data->get('insidePadding') + $this->data->px2mm('insideX_Pad');
+        $x = $this->data->getFloat('insidePadding') + $this->data->px2mm('insideX_Pad');
 
         $this->pdf->setX($x);
         $this->pdf->setY($y, false);
@@ -73,9 +75,9 @@ abstract class FormAbstractModelizer extends Modelizer
      *
      * @param string $key the part: setForm . ucfirst($key) must exist
      */
-    protected function setPart($key, $title = '', $subtitle = '', $subpart = 0, $color = 'themeColor')
+    protected function setPart(string $key, string $title = '', string $subtitle = '', int $subpart = 0, ?string $color = 'themeColor'): void
     {
-        $x = $this->data->get('insidePadding') + $this->data->px2mm('insideX_Pad');
+        $x = $this->data->getFloat('insidePadding') + $this->data->px2mm('insideX_Pad');
         $y = $this->pdf->GetY();
 
         if ($title) {
@@ -104,7 +106,7 @@ abstract class FormAbstractModelizer extends Modelizer
      *                             above 1 also underlined by a rule under the last text
      * @param string|null $color   a colour name, data key or hex code; null for defaultColor
      */
-    protected function setPartTitle($x, $y, $title, $subtitle = '', $subpart = 0, $color = null)
+    protected function setPartTitle(int|float $x, int|float $y, string $title, string $subtitle = '', int $subpart = 0, ?string $color = null): void
     {
         // the default colour by name: getColor() below resolves it (this compared with the string 'null')
         if (null === $color) {
@@ -117,9 +119,9 @@ abstract class FormAbstractModelizer extends Modelizer
         $this->pdf->SetTextColorArray($this->data->getColor($color));
         $this->pdf->SetFont($this->data->get('fontDefault'), $subpart ? '' : 'B', $this->helper->px2pt(12));
         $_w = $this->pdf->GetStringWidth($title);
-        $this->pdf->Cell($_w, $this->helper->px2mm(12), $title, 0, $subtitle != '' ? 0 : 1);
+        $this->pdf->Cell($_w, $this->helper->px2mm(12), $title, 0, '' !== $subtitle ? 0 : 1);
 
-        if ($subtitle != '') {
+        if ('' !== $subtitle) {
             $x += $_w;
             $x += $this->helper->px2mm(5);
             $y += $this->helper->px2mm(2);
@@ -147,7 +149,7 @@ abstract class FormAbstractModelizer extends Modelizer
      * @param float       $fieldWidth the width of the label and the field together, mm
      * @param float|false $labelWidth mm; false to fit the label's text
      */
-    protected function setFormField($x, $y, $label, $fieldName, $fieldWidth, $labelWidth = false, $labelBold = false)
+    protected function setFormField(int|float $x, int|float $y, string $label, string $fieldName, int|float $fieldWidth, int|float|false $labelWidth = false, bool $labelBold = false): void
     {
         $this->pdf->setX($x);
         $this->pdf->setY($y, false);
@@ -160,7 +162,7 @@ abstract class FormAbstractModelizer extends Modelizer
      * $fieldName . 1, $fieldName . 2, …, one field height less 1 px apart, then a rule
      * and the next row.
      */
-    protected function setFormFieldFulllength($x, $y, $label, $fieldName, $fieldWidth, $numRows = 1)
+    protected function setFormFieldFulllength(int|float $x, int|float $y, string $label, string $fieldName, int|float $fieldWidth, int $numRows = 1): void
     {
         $this->pdf->setX($x);
         $this->pdf->setY($y, false);
@@ -194,7 +196,7 @@ abstract class FormAbstractModelizer extends Modelizer
      * @param bool        $inline     false to move down a field height less 1 px, to the
      *                                left margin
      */
-    protected function setFormFieldLabel($label, &$labelWidth, $labelBold = false, $inline = true)
+    protected function setFormFieldLabel(string $label, int|float|false &$labelWidth, bool $labelBold = false, bool $inline = true): void
     {
         $this->pdf->SetTextColorArray($this->data->getColor('black'));
         $this->pdf->SetFont($this->data->get('fontDefault'), $labelBold ? 'B' : '', $this->data->px2pt('labelFsize'));
@@ -212,7 +214,7 @@ abstract class FormAbstractModelizer extends Modelizer
      * Adds a TCPDF text field at ($x, $y), inputHeight high, on the fieldBgColor fill,
      * then a line break of fieldHeight.
      */
-    protected function setFormFieldInput($x, $y, $fieldName, $fieldWidth)
+    protected function setFormFieldInput(int|float $x, int|float $y, string $fieldName, int|float $fieldWidth): void
     {
         $this->pdf->SetFont($this->data->get('fontDefault'), '', $this->data->px2pt('inputFsize'));
         $this->pdf->SetTextColorArray($this->data->getColor('black'));
@@ -224,7 +226,7 @@ abstract class FormAbstractModelizer extends Modelizer
     /**
      * Writes a label followed by a checkboxSize check box whose checked value is "OUI".
      */
-    protected function setFormFieldCheckbox($x, $y, $label, $fieldName)
+    protected function setFormFieldCheckbox(int|float $x, int|float $y, string $label, string $fieldName): void
     {
         $this->pdf->setX($x);
         $this->pdf->setY($y, false);
@@ -244,7 +246,7 @@ abstract class FormAbstractModelizer extends Modelizer
      * Draws a signature box of $w x $h mm: a bordered formBgColor frame, a white header
      * holding $title (italic, 9 px) and a fieldBgColor area below. Not a form field.
      */
-    protected function setFormFieldSignature($x, $y, $w, $h, $title = 'Cachet de l’entreprise et signature')
+    protected function setFormFieldSignature(int|float $x, int|float $y, int|float $w, int|float $h, string $title = 'Cachet de l’entreprise et signature'): void
     {
         $border       = $this->helper->px2mm(1);
         $headerHeight = $this->helper->px2mm(10);
@@ -286,7 +288,7 @@ abstract class FormAbstractModelizer extends Modelizer
      * Writes the French "Fait à …, le …" line: the text fields faita (54 % of $w) and
      * faitle (44 %), then a rule of $w and the next row.
      */
-    protected function setFormFieldFaitA($x, $y, $w)
+    protected function setFormFieldFaitA(int|float $x, int|float $y, int|float $w): void
     {
         $lastY = $y;
         $labelWidth = false;
@@ -308,7 +310,7 @@ abstract class FormAbstractModelizer extends Modelizer
      * @param bool   $big  the bigcheckboxSize / bigcheckboxFsize sizes instead of the
      *                     checkboxSize / checkboxFsize ones
      */
-    protected function setFormFieldCheckboxText($x, $y, $w, $fieldName, $html, $big = true)
+    protected function setFormFieldCheckboxText(int|float $x, int|float $y, int|float $w, string $fieldName, string $html, bool $big = true): void
     {
         $y += $this->helper->px2mm(4);
 

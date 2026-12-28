@@ -98,9 +98,9 @@ class BookTocBuilder extends Builder
         $pdf->SetCreator('JDZ pdfBuilder');
         $pdf->SetAuthor($this->bookData->author);
         $pdf->SetKeywords('book, toc, table of contents');
-        $pdf->set('izPageNoShow', true);
-        $pdf->set('izSourcesPath', $this->sourcesPath);
-        $pdf->set('tocFont', 'helvetica');
+        $pdf->izPageNoShow = true;
+        $pdf->izSourcesPath = $this->sourcesPath;
+        $pdf->tocFont = 'helvetica';
 
         // Cover and TOC are 2 pages before content starts
         $pdf->izPageNoOffset = 2;

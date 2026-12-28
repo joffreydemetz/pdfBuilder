@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Tests;
 
 use JDZ\Pdf\Color;
@@ -431,5 +433,16 @@ class DataTest extends TestCase
         $this->assertSame(0.0, (float) $this->data->mm2px('zero'));
         $this->assertSame(0.0, (float) $this->data->percent2mm('zero', 200));
         $this->assertSame(0.0, (float) $this->data->px2pt('zeroString'));
+    }
+
+
+    /** a colour or a key without quotes in YAML is a number */
+    public function testNumbersInTheConfiguration(): void
+    {
+        $data = new Data();
+        $data->sets(['colors' => ['theme' => 336699, 12 => '#010203', 'triple' => [1, 2.6, 3]], 'fonts' => [7 => 'courier'], 'main' => 12, 'text' => 7]);
+
+        $this->assertSame([[51, 102, 153], [1, 2, 3], [1, 3, 3]], [$data->getColor('theme'), $data->getColor('main'), $data->getColor('triple')]);
+        $this->assertSame('courier', $data->getFont('text')[0]);
     }
 }

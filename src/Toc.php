@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf;
 
 /**
@@ -43,9 +45,8 @@ class Toc
      *
      * @param array{p: int, x: float, y: float, w: float, h: float} $data p: the PDF page (physical)
      *        of the TOC line; x, y, w, h: the cell of the number, in mm
-     * @return static
      */
-    public function setPosition(string|int $key, array $data)
+    public function setPosition(string|int $key, array $data): static
     {
         $item = $this->getItem($key);
 
@@ -65,14 +66,12 @@ class Toc
      * the link adds Pdf::$izPageNoOffset back. Does nothing for an entry with no mark.
      *
      * @param string|int $key the entry key
-     * @return static
      */
-    public function setPage($key, int $page)
+    public function setPage(string|int $key, int $page): static
     {
-        if (!isset($this->marks[$key])) {
-            return $this;
+        if (isset($this->marks[$key])) {
+            $this->marks[$key]->page = $page;
         }
-        $this->marks[$key]->page = $page;
 
         return $this;
     }

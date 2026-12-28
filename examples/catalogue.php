@@ -317,8 +317,8 @@ class CoverModelizer extends Modelizer
     {
         parent::Page();
 
-        $w = $this->pdf->get('w');
-        $h = $this->pdf->get('h');
+        $w = $this->pdf->getPageWidth();
+        $h = $this->pdf->getPageHeight();
 
         // full-page background
         $bgColor = $this->data->getColor('coverBg');
@@ -375,7 +375,7 @@ class CatalogueIntercalaireModelizer extends Modelizer
         $this->pdf->SetDrawColorArray($this->data->getColor('headerBg'));
         $this->pdf->SetX(0);
         $this->pdf->SetY(0, false);
-        $this->pdf->Cell($this->pdf->get('w'), $this->data->px2mm('headerHeight'), '', 0, 0, '', true);
+        $this->pdf->Cell($this->pdf->getPageWidth(), $this->data->px2mm('headerHeight'), '', 0, 0, '', true);
 
         $this->pdf->SetTextColorArray($this->data->getColor('headerColor'));
         $this->pdf->SetFont($this->data->get('fontDefault'), '', $this->data->px2pt('headerFsize'));
@@ -385,7 +385,7 @@ class CatalogueIntercalaireModelizer extends Modelizer
         foreach ($headerParts as $headerPart) {
             $this->pdf->SetY($_top, false);
             $_w = $this->pdf->GetStringWidth($headerPart);
-            $x = ($this->pdf->get('w') - $_w) / 2;
+            $x = ($this->pdf->getPageWidth() - $_w) / 2;
             $this->pdf->SetX($x);
             $this->pdf->Cell($_w, $this->data->px2mm('headerFsize'), $headerPart, 0, 1, 'C');
             $_top += $this->data->px2mm('headerFsize');
@@ -397,10 +397,10 @@ class CatalogueIntercalaireModelizer extends Modelizer
 
     public function Footer(): void
     {
-        $showPageNumber = $this->pdf->get('izPageNoShow');
+        $showPageNumber = $this->pdf->izPageNoShow;
 
         $x = $this->data->get('pagePadding');
-        $y = $this->pdf->get('h') - $this->pdf->getBreakMargin();
+        $y = $this->pdf->getPageHeight() - $this->pdf->getBreakMargin();
         $y += $this->helper->px2mm(15);
 
         $footerTextWidth = $this->data->get('pageWidth');
@@ -488,7 +488,7 @@ class CatalogueFormationModelizer extends Modelizer
         $this->data->set('contentsMaxTopOffset', $footerY);
 
         // picto title
-        $pictoTitleDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/' . $formation->pictoTitle . '.jpg', 16, 16);
+        $pictoTitleDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/' . $formation->pictoTitle . '.jpg', 16, 16);
         $this->pdf->Image($pictoTitleDims['path'], $this->helper->px2mm(15), $topY + $this->helper->px2mm(8), $pictoTitleDims['w'], $pictoTitleDims['h']);
 
         // title
@@ -519,13 +519,13 @@ class CatalogueFormationModelizer extends Modelizer
         $sideInfosXFlags = $sideInfosX + $this->helper->px2mm(9);
 
         if (true === $formation->cpf) {
-            $pictoDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/picto-cpf.jpg', null, 10);
+            $pictoDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/picto-cpf.jpg', null, 10);
             $this->pdf->Image($pictoDims['path'], $sideInfosXFlags, $infosY - $this->helper->px2mm(14), $pictoDims['w'], $pictoDims['h']);
             $sideInfosXFlags += $pictoDims['w'] + $this->helper->px2mm(6);
         }
 
         if (true === $formation->isNew) {
-            $pictoDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/picto-nouveau.jpg', null, 4);
+            $pictoDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/picto-nouveau.jpg', null, 4);
             $this->pdf->Image($pictoDims['path'], $sideInfosXFlags, $infosY - $this->helper->px2mm(7), $pictoDims['w'], $pictoDims['h']);
         }
 
@@ -534,7 +534,7 @@ class CatalogueFormationModelizer extends Modelizer
         $this->pdf->SetFont($this->data->get('fontDefault'), '', 8);
         $this->pdf->setFontSpacing(0);
 
-        $pictoDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/picto-type-full.jpg', null, 7);
+        $pictoDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/picto-type-full.jpg', null, 7);
         $this->pdf->Image($pictoDims['path'], $sideInfosX, $infosY, $pictoDims['w'], $pictoDims['h']);
         $infosYTypes = 1 === count($formation->types) ? $infosY + $this->helper->px2mm(5) : $infosY;
         foreach ($formation->types as $formationType) {
@@ -543,20 +543,20 @@ class CatalogueFormationModelizer extends Modelizer
         }
 
         $infosY += $this->helper->px2mm(27);
-        $pictoDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/picto-ref-full.jpg', null, 7);
+        $pictoDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/picto-ref-full.jpg', null, 7);
         $this->pdf->Image($pictoDims['path'], $sideInfosX, $infosY, $pictoDims['w'], $pictoDims['h']);
         $this->pdf->Text($sideInfosXText, $infosY + $this->helper->px2mm(5), $formation->ref);
 
         if ($formation->duree) {
             $infosY += $this->helper->px2mm(27);
-            $pictoDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/picto-duree-full.jpg', null, 7);
+            $pictoDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/picto-duree-full.jpg', null, 7);
             $this->pdf->Image($pictoDims['path'], $sideInfosX, $infosY, $pictoDims['w'], $pictoDims['h']);
             $this->pdf->Text($sideInfosXText, $infosY + $this->helper->px2mm(5), $formation->duree);
         }
 
         if ($formation->horaires) {
             $infosY += $this->helper->px2mm(27);
-            $pictoDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/picto-horaires-full.jpg', null, 7);
+            $pictoDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/picto-horaires-full.jpg', null, 7);
             $this->pdf->Image($pictoDims['path'], $sideInfosX, $infosY, $pictoDims['w'], $pictoDims['h']);
             $infosYHoraires = 1 === count($formation->horaires) ? $infosY + $this->helper->px2mm(5) : $infosY;
             foreach ($formation->horaires as $formationHoraire) {
@@ -567,7 +567,7 @@ class CatalogueFormationModelizer extends Modelizer
 
         if ($formation->tarif) {
             $infosY += $this->helper->px2mm(27);
-            $pictoDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/picto-prix-full.jpg', null, 7);
+            $pictoDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/picto-prix-full.jpg', null, 7);
             $this->pdf->Image($pictoDims['path'], $sideInfosX, $infosY, $pictoDims['w'], $pictoDims['h']);
             $this->pdf->Text($sideInfosXText, $infosY + $this->helper->px2mm(5), $formation->tarif);
 
@@ -579,11 +579,11 @@ class CatalogueFormationModelizer extends Modelizer
         }
 
         // footer arrows
-        $pictoTitleDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/pictos-footer.jpg', null, 30);
+        $pictoTitleDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/pictos-footer.jpg', null, 30);
         $this->pdf->Image($pictoTitleDims['path'], $this->helper->px2mm(18), $footerY - $this->helper->px2mm(2), $pictoTitleDims['w'], $pictoTitleDims['h']);
 
         // footer logo
-        $pictoTitleDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/logo-footer.jpg', null, 11);
+        $pictoTitleDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/logo-footer.jpg', null, 11);
         $this->pdf->Image($pictoTitleDims['path'], $leftX, $footerY + $this->helper->px2mm(2), $pictoTitleDims['w'], $pictoTitleDims['h']);
 
         $currentFooterY = $footerY + $this->helper->px2mm(44);
@@ -609,7 +609,7 @@ class CatalogueFormationModelizer extends Modelizer
         $footerText = "SAS capital de 100 000 \xE2\x82\xAC - RCS Paris 123 456 789 - SIRET 123 456 789 00011 \xE2\x80\x93 APE 8559B - TVA FR12 123456789 \xE2\x80\x93 D\xC3\xA9claration d\xE2\x80\x99activit\xC3\xA9 n\xC2\xB0 11 75 00000 75";
         $this->pdf->SetTextColorArray($this->lightColorArray('textColor', 20));
         $this->pdf->SetFont($this->data->get('fontLight'), '', 6);
-        $spacing = true === $this->pdf->get('izPageNoShow') ? 0.056 : 0.086;
+        $spacing = true === $this->pdf->izPageNoShow ? 0.056 : 0.086;
         $this->pdf->setFontSpacing($spacing);
         $this->pdf->MultiCell($this->data->get('pageWidth'), $this->helper->px2mm(9), $footerText, 0, 'L', false, 1, $leftX, $currentFooterY);
         $this->pdf->setFontSpacing(0);
@@ -624,7 +624,7 @@ class CatalogueFormationModelizer extends Modelizer
         $this->pdf->setFontSpacing(0);
 
         // page number
-        if (true === $this->pdf->get('izPageNoShow')) {
+        if (true === $this->pdf->izPageNoShow) {
             $pageZoneW = $this->helper->px2mm(40);
             $pageZoneH = $this->helper->px2mm(14);
             $pageZoneX = $leftX + $this->data->get('availableWidth') - $pageZoneW;
@@ -719,7 +719,7 @@ class CatalogueFormationModelizer extends Modelizer
         if ($formation->sessions) {
             $this->pdf->setY($contentY, false);
 
-            $pictoDims = $this->helper->imageSize($this->pdf->get('izSourcesPath') . 'images/picto-calendrier-full.jpg', null, 7);
+            $pictoDims = $this->helper->imageSize($this->pdf->izSourcesPath . 'images/picto-calendrier-full.jpg', null, 7);
             $this->pdf->Image($pictoDims['path'], $contentX - $this->helper->px2mm(10), $contentY, $pictoDims['w'], $pictoDims['h']);
             $calendrierX = $contentX - $this->helper->px2mm(10) + $pictoDims['w'] + $this->helper->px2mm(8);
             $this->pdf->setY($contentY, false);
@@ -860,13 +860,13 @@ class CatalogueBuilder extends Builder
         $pdf->SetCreator('JDZ Formation');
         $pdf->SetAuthor('JDZ Formation');
         $pdf->SetKeywords('formation, catalogue');
-        $pdf->set('izPageNoShow', true);
-        $pdf->set('izSourcesPath', $this->sourcesPath);
+        $pdf->izPageNoShow = true;
+        $pdf->izSourcesPath = $this->sourcesPath;
 
-        $pdf->set('font', (object) ['name' => 'montserrat', 'styles' => [null, 'B', 'I', 'BI']]);
-        $pdf->set('font', (object) ['name' => 'montserratblack', 'styles' => [null, 'I']]);
-        $pdf->set('font', (object) ['name' => 'montserratmedium', 'styles' => [null, 'B']]);
-        $pdf->set('font', (object) ['name' => 'montserratlight', 'styles' => [null, 'I']]);
+        $pdf->addFontStyles('montserrat', ['', 'B', 'I', 'BI']);
+        $pdf->addFontStyles('montserratblack', ['', 'I']);
+        $pdf->addFontStyles('montserratmedium', ['', 'B']);
+        $pdf->addFontStyles('montserratlight', ['', 'I']);
 
         $helper = new Helper();
         $pagePadding = $helper->px2mm(30);

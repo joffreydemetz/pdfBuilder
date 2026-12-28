@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Modelizer;
 
 use JDZ\Pdf\Modelizer;
@@ -27,9 +29,9 @@ class PdfModelizer extends Modelizer
      * @throws \InvalidArgumentException when the file cannot be opened (FPDI)
      * @throws \setasign\Fpdi\PdfParser\PdfParserException when it cannot be parsed
      */
-    public function Page()
+    public function Page(): void
     {
-        $pdf_file = $this->data->get('incPdf');
+        $pdf_file = (string) $this->data->get('incPdf');
 
         $this->pdf->setSourceFile($pdf_file);
         $tplIdx = $this->pdf->importPage(1, 'MediaBox');

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Tests\Support;
 
 use JDZ\Pdf\Pdf;
@@ -46,10 +48,10 @@ class SpyPdf extends Pdf
 
     // pages
 
-    public function AddPage(...$args)
+    public function AddPage(...$args): void
     {
         $this->log('AddPage', $args);
-        return parent::AddPage(...$args);
+        parent::AddPage(...$args);
     }
 
     public function endPage(...$args)

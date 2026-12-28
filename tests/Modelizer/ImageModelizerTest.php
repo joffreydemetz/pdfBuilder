@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Tests\Modelizer;
 
 use JDZ\Pdf\Data;
@@ -53,5 +55,23 @@ class ImageModelizerTest extends TestCase
 
         $this->expectException(\InvalidArgumentException::class);
         $modelizer->toPdf();
+    }
+
+
+    public function testAFileThatIsNoImageIsRefused(): void
+    {
+        foreach ([__FILE__, 'nowhere.png', null] as $file) {
+            $data = new Data();
+            $data->sets(['pagePadding' => 10, 'marginTop' => 0, 'marginBottom' => 15, 'borderWidth' => 1, 'incImage' => $file]);
+            $modelizer = new ImageModelizer(new SpyPdf(), $data);
+            $modelizer->load();
+
+            try {
+                $modelizer->toPdf();
+                $this->fail('it was drawn');
+            } catch (\InvalidArgumentException $e) {
+                $this->assertSame('incImage is not an image: ' . $file, $e->getMessage());
+            }
+        }
     }
 }

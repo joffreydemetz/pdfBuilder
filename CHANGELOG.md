@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0 — 2026-12-28
+
+Requires PHP 8.5 (tested on 8.5 and 8.6) and `jdz/data ^3.0`; `symfony/yaml` 8 is accepted next to 7.4. TCPDF stays on 6. Read [UPGRADE.md](UPGRADE.md) before moving from 1.x.
+
+- `Pdf::get()` and `set()` are removed: the `iz…` state and `tocFont` are typed public properties, TCPDF has its own getters, and `addFontStyles()` registers the styles of a font.
+- **`pagePadding`, in mm, is the top and bottom margin when `marginTop` / `marginBottom` are not set.** It was read as px: a padding of 10 mm gave margins of 10 mm on the sides and 3.5 mm at the top and bottom.
+- A bookmark or a destination without a page is on the current page when `izPageNoOffset` is set; it was that many pages too early.
+- `Pdf` no longer writes "Callisto Framework" as the creator.
+- `ImageModelizer` and `Helper::getImageInfos()` name a file that is no image (a division by zero, and an image without a size).
+- Every file declares `strict_types=1` and every method its types. A colour, a font or a key read as a number by YAML (`theme: 336699`) still works.
+- `BookText::sprintf()` and `printf()` declare their values (`mixed ...$args`); `Helper::spanner()` takes a fraction.
+- PHPUnit 13.
+
 ## 1.2.0 — 2026-12-20
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.

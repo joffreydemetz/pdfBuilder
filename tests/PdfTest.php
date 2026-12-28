@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Tests;
 
 use JDZ\Pdf\Data;
@@ -18,11 +20,6 @@ class PdfTest extends TestCase
         $this->pdf = new Pdf();
     }
 
-    public function testGetReturnsDefaultWhenNotSet(): void
-    {
-        $this->assertSame('fallback', $this->pdf->get('nonExistentProp', 'fallback'));
-    }
-
     public function testPageNoWithOffset(): void
     {
         $this->pdf->AddPage();
@@ -37,9 +34,9 @@ class PdfTest extends TestCase
 
     public function testAddPageSetsIzOnLeftTrue(): void
     {
-        $this->pdf->set('izOnLeft', false);
+        $this->pdf->izOnLeft = false;
         $this->pdf->AddPage();
-        $this->assertTrue($this->pdf->get('izOnLeft'));
+        $this->assertTrue($this->pdf->izOnLeft);
     }
 
     public function testPageHoldsEnoughSpaceSmallHeight(): void
@@ -70,16 +67,15 @@ class PdfTest extends TestCase
     {
         $pdf = new SpyPdf();
 
-        $pdf->set('font', (object) ['name' => 'helvetica', 'styles' => [null, 'B', 'I']]);
+        $pdf->addFontStyles('helvetica', ['', 'B', 'I'])->addFontStyles('courier');
 
-        $this->assertSame([['helvetica', ''], ['helvetica', 'B'], ['helvetica', 'I']], $pdf->argsOf('AddFont'));
-        $this->assertNull($pdf->get('font'));
+        $this->assertSame([['helvetica', ''], ['helvetica', 'B'], ['helvetica', 'I'], ['courier', '']], $pdf->argsOf('AddFont'));
     }
 
     public function testHeaderAndFooterAreDrawnByTheModel(): void
     {
         $model = new ConcreteModelizer($this->pdf, new Data());
-        $this->pdf->set('izModel', $model);
+        $this->pdf->izModel = $model;
 
         $this->pdf->AddPage();
         $this->assertSame([1, 0], [$model->headers, $model->footers]);
@@ -120,5 +116,49 @@ class PdfTest extends TestCase
     public function testIsRemoteFile(string $file, bool $remote): void
     {
         $this->assertSame($remote, Pdf::isRemoteFile($file));
+    }
+
+    // --- 2.0.0 ---
+
+    /** TCPDF asks PageNo() for the page of a bookmark: with an offset it pointed two pages too early */
+    public function testABookmarkIsOnTheCurrentPageWhateverTheOffset(): void
+    {
+        $pdf = new class extends Pdf {
+            /** @return array{list<int>, array<string, int>} */
+            public function targets(): array
+            {
+                return [array_column($this->outlines, 'p'), array_map(fn(array $dest): int => (int) $dest['p'], $this->dests)];
+            }
+        };
+        $pdf->izPageNoOffset = 2;
+
+        for ($i = 1; $i <= 3; $i++) {
+            $pdf->AddPage();
+            $pdf->Bookmark("Chapter $i");
+            $pdf->setBookmark("Section $i", 1);
+            $this->assertSame("d$i", $pdf->setDestination("d$i"));
+        }
+        $pdf->Bookmark('Back', 0, 0, 1);
+        $pdf->setDestination('back', 0, 1);
+
+        $this->assertSame([[1, 1, 2, 2, 3, 3, 1], ['d1' => 1, 'd2' => 2, 'd3' => 3, 'back' => 1]], $pdf->targets());
+        $this->assertFalse($pdf->setDestination(''));
+        $this->assertSame([1, 3], [$pdf->PageNo(), $pdf->getPage()]);
+    }
+
+    public function testNoCreatorIsImposed(): void
+    {
+        $pdf = new Pdf();
+        $pdf->AddPage();
+        $this->assertStringNotContainsString("C\0a\0l\0l\0i\0s\0t\0o", $pdf->Output('', 'S'));
+    }
+
+    public function testThePropertiesAreNoLongerReachedByName(): void
+    {
+        $this->assertFalse(method_exists(Pdf::class, 'get'));
+        $this->assertFalse(method_exists(Pdf::class, 'set'));
+
+        $this->expectException(\TypeError::class);
+        $this->pdf->izPageNoShow = [];
     }
 }

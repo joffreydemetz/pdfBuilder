@@ -6,11 +6,11 @@ Provides a **Builder/Modelizer** pattern for generating multi-page PDFs with YAM
 
 ## Requirements
 
-- PHP >= 8.2 (tested on 8.2 to 8.6), with `ext-gd` and `ext-mbstring`
+- PHP >= 8.5 (tested on 8.5 and 8.6; on PHP 8.2 to 8.4, use `^1.2`), with `ext-gd` and `ext-mbstring`
 - [TCPDF](https://github.com/tecnickcom/TCPDF) ^6.11
 - [FPDI](https://www.setasign.com/products/fpdi/about/) ^2.6.12
-- [Symfony YAML](https://symfony.com/doc/current/components/yaml.html) ^7.4.23
-- [jdz/data](https://github.com/joffreydemetz/data) ^2.0.4 (`JDZ\Utils\Data`, which `Builder` and `Data` build on; `getFloat()` reads the measures)
+- [Symfony YAML](https://symfony.com/doc/current/components/yaml.html) ^7.4.23 or ^8.1.11
+- [jdz/data](https://github.com/joffreydemetz/data) ^3.0 (`JDZ\Utils\Data`, which `Builder` and `Data` build on; `getFloat()` reads the measures)
 
 ## Installation
 
@@ -74,7 +74,7 @@ Once installed, FPDI automatically detects the parser and enables PDF 1.5+ suppo
 | `Builder` | Abstract base class (implements `Contract\BuilderInterface`). Loads YAML modelizer configs with inheritance, registers fonts, orchestrates PDF generation. Concrete builders extend this and implement `build()`. Holds the sources path, target path and data (getters/setters), plus a `withToc(bool)` / `getToc()` flag a build can read to print a table of contents. |
 | `Modelizer` | Base class for rendering a single page type. Subclasses override `Page()`, `Header()`, and `Footer()` to define layout. Handles margins, page breaks, and page number placeholders. |
 | `Data` | Configuration container extending `jData`. Manages colors (`Color`), fonts (`Font`), and provides unit conversion methods (`px2mm`, `px2pt`, `mm2px`, `percent2mm`). |
-| `Pdf` | FPDI/TCPDF bridge. Extends `setasign\Fpdi\Tcpdf\Fpdi` with custom font loading, model-based Header/Footer callbacks, and page number offset support. |
+| `Pdf` | FPDI/TCPDF bridge. Extends `setasign\Fpdi\Tcpdf\Fpdi` with font loading (`addFontStyles()`), model-based Header/Footer callbacks, page number offset support, and the state the modelizers share: `izSourcesPath`, `izPageNoShow`, `izPageNoOffset`, `izOnLeft`, `izModel`, `tocFont` (typed public properties). |
 | `Helper` | Utility class for unit conversions, image sizing/resolution, border definition, and TOC export. |
 
 ### Built-in modelizers
@@ -137,6 +137,8 @@ borderWidth: 0.1
 
 Configs are loaded from your `build()` via `$this->loadModelizerConfig('formation')` (protected), which reads `<sourcesPath>config/modelizer.<name>.yml`, resolves the full inheritance chain and merges colors, fonts, and all other properties. A name without a file loads `base`.
 
+`marginTop` and `marginBottom` are in px; without one, the margin is `pagePadding`, which is in mm.
+
 Every measure (`borderWidth`, the `*Fsize` sizes, margins, paddings) is read as a float: `0.1`, `7.5` and `"7.5"` all work. `borderWidth` is a line width in mm (`getBorderWidth(0.1)` is a tenth of it).
 
 ## Usage
@@ -195,7 +197,7 @@ class InvoiceBuilder extends Builder
     {
         $pdf = new Pdf();
         $pdf->SetTitle('Invoice');
-        $pdf->set('izSourcesPath', $this->sourcesPath);
+        $pdf->izSourcesPath = $this->sourcesPath;
 
         // Load YAML config with inheritance
         $modelizerData = new Data();
@@ -240,13 +242,10 @@ $builder->build();
 Register fonts in your Builder's `build()` method before creating the Modelizer:
 
 ```php
-$pdf->set('font', (object)[
-    'name' => 'montserrat',
-    'styles' => [null, 'B', 'I', 'BI'],
-]);
+$pdf->addFontStyles('montserrat', ['', 'B', 'I', 'BI']);
 ```
 
-`set('font', …)` is special-cased: it calls TCPDF's `AddFont()` once per style (`null` = regular) instead of storing a property.
+It calls TCPDF's `AddFont()` once per style (`''` = regular, the only one by default).
 
 Font definition files (TCPDF PHP font files) go in the folder TCPDF reads fonts from: define `K_PATH_FONTS` before TCPDF loads, as `examples/autoload.php` does (it points at `examples/resources/fonts/`). The examples ship Helvetica, Courier, Montserrat, and Merienda.
 
@@ -296,7 +295,7 @@ vendor/bin/phpunit
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) lists what 2.0.0 changes.
+See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) to move from 1.x to 2.0.0.
 
 ## License
 

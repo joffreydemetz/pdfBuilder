@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf;
 
 use JDZ\Pdf\Helper;
@@ -23,9 +25,6 @@ use Symfony\Component\Yaml\Yaml;
  */
 abstract class Builder implements BuilderInterface
 {
-    protected string $sourcesPath;
-    protected string $targetPath;
-    protected jData $data;
     protected Helper $helper;
     protected bool $toc = false;
 
@@ -36,11 +35,11 @@ abstract class Builder implements BuilderInterface
      * @param string $sourcesPath the sources folder, ending with a slash (config/ is appended as is)
      * @param string $targetPath  the file build() writes the PDF to
      */
-    public function __construct(string $sourcesPath, string $targetPath, jData $data)
-    {
-        $this->sourcesPath = $sourcesPath;
-        $this->targetPath = $targetPath;
-        $this->data = $data;
+    public function __construct(
+        protected string $sourcesPath,
+        protected string $targetPath,
+        protected jData $data,
+    ) {
         $this->helper = new Helper();
     }
 

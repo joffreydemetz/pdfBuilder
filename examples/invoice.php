@@ -199,8 +199,8 @@ class InvoiceBuilder extends Builder
         $pdf->SetCreator('JDZ Solutions');
         $pdf->SetAuthor('JDZ Solutions');
         $pdf->SetKeywords('facture, invoice');
-        $pdf->set('izPageNoShow', false);
-        $pdf->set('izSourcesPath', $this->sourcesPath);
+        $pdf->izPageNoShow = false;
+        $pdf->izSourcesPath = $this->sourcesPath;
 
         $modelizerData = new Data();
         $modelizerData->sets($this->loadModelizerConfig('invoice'));

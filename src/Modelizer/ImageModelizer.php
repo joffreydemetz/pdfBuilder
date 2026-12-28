@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Modelizer;
 
 use JDZ\Pdf\Modelizer;
@@ -26,23 +28,25 @@ class ImageModelizer extends Modelizer
      * fills drawn afterwards go over the image.
      *
      * @throws \InvalidArgumentException when incImage is a remote file (Pdf::isRemoteFile())
-     * @throws \DivisionByZeroError when incImage cannot be read as an image
+     *                                   or cannot be read as an image
      */
-    public function Page()
+    public function Page(): void
     {
         $bMargin = $this->pdf->getBreakMargin();
         $auto_page_break = $this->pdf->getAutoPageBreak();
-        $img_file = $this->data->get('incImage');
+        $img_file = (string) $this->data->get('incImage');
 
-        if (Pdf::isRemoteFile((string) $img_file)) {
+        if (Pdf::isRemoteFile($img_file)) {
             throw new \InvalidArgumentException('incImage must be a local file: ' . $img_file);
         }
 
-        list($width_orig, $height_orig) = \getimagesize($img_file);
-        $ratio_orig = $width_orig / $height_orig;
+        $size = is_file($img_file) ? getimagesize($img_file) : false;
+        if (!$size || !$size[1]) {
+            throw new \InvalidArgumentException('incImage is not an image: ' . $img_file);
+        }
 
-        $imgWidth  = $this->pdf->get('w');
-        $imgHeight = $imgWidth / $ratio_orig;
+        $imgWidth  = $this->pdf->getPageWidth();
+        $imgHeight = $imgWidth / ($size[0] / $size[1]);
 
         $this->pdf->SetAutoPageBreak(false, 0);
         $this->pdf->Image($img_file, 0, 0, $imgWidth, $imgHeight);

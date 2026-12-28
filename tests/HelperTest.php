@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Tests;
 
 use JDZ\Pdf\Helper;
@@ -264,7 +266,7 @@ class HelperTest extends TestCase
         $pdf->AddPage();
         $pdf->setPage(1);
         $pdf->izPageNoOffset = 1;
-        $pdf->set('tocFont', 'courier');
+        $pdf->tocFont = 'courier';
 
         $toc = new Toc();
         $toc->setPosition('intro', ['p' => 1, 'x' => 150, 'y' => 40, 'w' => 30, 'h' => 6]);
@@ -561,5 +563,19 @@ class HelperTest extends TestCase
     {
         $this->assertSame([0, 0, 0], $this->helper->borders('all')['all']['color']);
         $this->assertSame([0, 0, 0], $this->helper->borders('TB', 0.5)['B']['color']);
+    }
+
+
+    /** 2.0.0: it went on with a size of null */
+    public function testAFileThatIsNoImageThrows(): void
+    {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('cannot be read');
+        (new Helper())->getImageInfos(__FILE__);
+    }
+
+    public function testALineHeightMayBeAFraction(): void
+    {
+        $this->assertSame('<span style="line-height:7.5pt;">x</span>', (new Helper())->spanner(7.5, 'x'));
     }
 }

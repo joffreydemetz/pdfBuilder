@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf;
 
 /**
@@ -18,7 +20,7 @@ namespace JDZ\Pdf;
 class Color
 {
     /** The hex code without "#", upper case (e.g. "FF8800"); unset until parse(). */
-    public string $name;
+    public private(set) string $name;
     private string $hex;
     private int $r;
     private int $g;
@@ -45,10 +47,9 @@ class Color
      * RGB triple are rounded to integers, not clamped to 0-255.
      *
      * @param array{0: int|float, 1: int|float, 2: int|float}|string $value
-     * @return static
      * @throws \InvalidArgumentException for a hex code that is not 3 or 6 digits
      */
-    public function parse(array|string $value)
+    public function parse(array|string $value): static
     {
         if (\is_string($value)) {
             $this->fromHex($value);
@@ -65,8 +66,6 @@ class Color
         $this->saturation = $s;
         $this->lightness  = $l;
 
-        //$this->reRgb = $this->hsvToRgb($this->hue, $this->saturation, $this->lightness);
-
         return $this;
     }
 
@@ -76,9 +75,8 @@ class Color
      * pure red) does not change.
      *
      * @param int $percent 1 to 99; any other value does nothing
-     * @return static
      */
-    public function lighten(int $percent)
+    public function lighten(int $percent): static
     {
         if ($percent > 0 && $percent < 100) {
             $percent /= 100;
@@ -97,9 +95,8 @@ class Color
      * hue and saturation; the RGB result is rounded.
      *
      * @param int $percent 1 to 99; any other value does nothing
-     * @return static
      */
-    public function darken(int $percent)
+    public function darken(int $percent): static
     {
         if ($percent > 0 && $percent < 100) {
             $percent /= 100;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf\Tests\Support;
 
 use JDZ\Pdf\Modelizer\FormAbstractModelizer;

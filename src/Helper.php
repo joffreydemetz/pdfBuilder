@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Pdf;
 
 use JDZ\Pdf\Toc;
@@ -42,13 +44,13 @@ class Helper
 
                     $pdf->SetFillColorArray([255, 255, 255]);
                     $pdf->SetTextColorArray([0, 0, 0]);
-                    $pdf->SetFont($pdf->get('tocFont'), '', $this->px2pt(7.5));
+                    $pdf->SetFont($pdf->tocFont, '', $this->px2pt(7.5));
 
                     $pdf->SetX($item->x);
                     $pdf->SetY($item->y, false);
 
                     $link = $pdf->AddLink();
-                    $pdf->SetLink($link, 0, $data->page + $pdf->get('izPageNoOffset'));
+                    $pdf->SetLink($link, 0, $data->page + $pdf->izPageNoOffset);
 
                     $pdf->setCellPaddings(0, $this->px2mm(3), $this->px2mm(10), $this->px2mm(2));
                     $pdf->Cell($item->w, $item->h, $data->page, 0, 0, 'R', false, $link);
@@ -74,11 +76,7 @@ class Helper
      */
     public function uppercaseString(string $str): string
     {
-        $mbEncoding = mb_internal_encoding();
-        mb_internal_encoding('UTF-8');
-        $str = mb_strtoupper($str);
-        mb_internal_encoding($mbEncoding);
-        return $str;
+        return mb_strtoupper($str, 'UTF-8');
     }
 
     /**
@@ -221,7 +219,11 @@ class Helper
 
         // $fi = new \SplFileInfo($path);
 
-        list($width, $height, $type) = \getimagesize($path);
+        $size = \getimagesize($path);
+        if (false === $size) {
+            throw new \Exception('image ' . $path . ' cannot be read');
+        }
+        [$width, $height, $type] = $size;
 
         $img->path = $path;
         $img->width = $width;
@@ -245,7 +247,7 @@ class Helper
             return $img;
         }
 
-        list($resX, $resY) = \imageresolution($src);
+        [$resX, $resY] = \imageresolution($src);
         $img->resX = $resX;
         $img->resY = $resY;
 
@@ -319,7 +321,7 @@ class Helper
     /**
      * Wraps $text (HTML, not escaped) in a span with a line-height of $height pt.
      */
-    public function spanner(int $height, string $text): string
+    public function spanner(int|float $height, string $text): string
     {
         return '<span style="line-height:' . $height . 'pt;">' . $text . '</span>';
     }
