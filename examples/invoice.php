@@ -50,7 +50,7 @@ class InvoiceCompany
         string $email = '',
         string $siret = '',
         string $tvaIntra = '',
-        string $iban = ''
+        string $iban = '',
     ) {
         $this->name = $name;
         $this->address = $address;
@@ -402,7 +402,7 @@ class InvoiceModelizer extends Modelizer
 
             $this->pdf->SetXY($x, $y);
             $this->pdf->Cell($colDesc, $rowH, '  ' . $item->description, 0, 0, 'L', true);
-            $this->pdf->Cell($colQty, $rowH, (string)$item->quantity, 0, 0, 'C', true);
+            $this->pdf->Cell($colQty, $rowH, (string) $item->quantity, 0, 0, 'C', true);
             $this->pdf->Cell($colUnit, $rowH, $this->formatMoney($item->unitPrice), 0, 0, 'R', true);
             $this->pdf->Cell($colTotal, $rowH, $this->formatMoney($item->total()) . '  ', 0, 1, 'R', true);
 
@@ -558,13 +558,13 @@ try {
             'contact@jdz-solutions.fr',
             '123 456 789 00011',
             'FR12 123456789',
-            'FR76 1234 5678 9012 3456 7890 123'
+            'FR76 1234 5678 9012 3456 7890 123',
         ))
         ->setClient(new InvoiceClient(
             'Acme Corp SAS',
             '45 avenue des Champs',
             '69001 Lyon',
-            '987 654 321 00022'
+            '987 654 321 00022',
         ))
         ->setItems([
             new InvoiceItem('Développement application web - Sprint 1', 12, 650.00),
@@ -577,7 +577,7 @@ try {
     $builder = new InvoiceBuilder(
         __DIR__ . '/resources/',
         __DIR__ . '/files/' . $data->get('code') . '.pdf',
-        $data
+        $data,
     );
     $builder->setInvoiceData($invoiceData);
     $builder->build();

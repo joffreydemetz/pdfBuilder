@@ -105,7 +105,7 @@ class FormAbstractModelizerTest extends TestCase
         $this->assertSame([$next, $next, $next], [$y, $lastY, $this->pdf->GetY()]);
         $this->assertSame(
             [[$this->x0, 50.0, $this->x0 + $ruled, 50.0, $this->hairline(self::BLACK)]],
-            $this->pdf->argsOf('Line')
+            $this->pdf->argsOf('Line'),
         );
     }
 
@@ -122,7 +122,7 @@ class FormAbstractModelizerTest extends TestCase
         $this->assertSame([['helvetica', 'B', 17.0]], $this->pdf->argsOf('setFont'));
         $this->assertSame(
             [[$this->pdf->GetStringWidth('Inscription', 'helvetica', 'B', 17), $this->mm(17), 'Inscription', 0, 1]],
-            $this->pdf->argsOf('Cell')
+            $this->pdf->argsOf('Cell'),
         );
         $this->assertEqualsWithDelta(30 + $this->pdf->getLastH() + $this->mm(3), $this->pdf->GetY(), self::DELTA);
     }
@@ -138,7 +138,7 @@ class FormAbstractModelizerTest extends TestCase
         $this->assertSame([['helvetica', 'B', 12.0]], $this->pdf->argsOf('setFont'));
         $this->assertSame(
             [[$this->pdf->GetStringWidth('Stagiaire', 'helvetica', 'B', 12), $this->mm(12), 'Stagiaire', 0, 1]],
-            $this->pdf->argsOf('Cell')
+            $this->pdf->argsOf('Cell'),
         );
         $this->assertSame([], $this->pdf->argsOf('Line'));
         $this->assertEqualsWithDelta(40 + $this->pdf->getLastH() + $this->mm(3), $this->pdf->GetY(), self::DELTA);
@@ -215,7 +215,7 @@ class FormAbstractModelizerTest extends TestCase
         $this->assertSame([[self::FIELD_BG]], $this->pdf->argsOf('setFillColorArray'));
         $this->assertSame(
             [['nom', 100 - $labelWidth, $this->mm(14), [], [], $this->x0 + $labelWidth, 80, false]],
-            $this->pdf->argsOf('TextField')
+            $this->pdf->argsOf('TextField'),
         );
         $this->assertSame([[$this->mm(18)]], $this->pdf->argsOf('Ln'));
     }
@@ -230,7 +230,7 @@ class FormAbstractModelizerTest extends TestCase
         $this->assertSame([[30, $this->mm(9), 'Email']], $this->pdf->argsOf('Cell'));
         $this->assertSame(
             [['email', 70, $this->mm(14), [], [], $this->x0 + 30, 80, false]],
-            $this->pdf->argsOf('TextField')
+            $this->pdf->argsOf('TextField'),
         );
     }
 
@@ -284,13 +284,13 @@ class FormAbstractModelizerTest extends TestCase
         $labelWidth = $this->pdf->GetStringWidth('J’accepte', 'helvetica', '', 8) + $this->mm(3);
         $this->assertSame(
             [['helvetica', '', 8.0], ['helvetica', '', 7.0], ['helvetica', '', 8.0]],
-            $this->pdf->argsOf('setFont')
+            $this->pdf->argsOf('setFont'),
         );
         $this->assertSame([[$labelWidth, $this->mm(10), 'J’accepte', 0, 0]], $this->pdf->argsOf('Cell'));
         $this->assertSame([[self::WHITE]], $this->pdf->argsOf('setFillColorArray'));
         $this->assertSame(
             [['cgv', $this->mm(10), false, [], [], 'OUI', $this->x0 + $labelWidth, 120, false]],
-            $this->pdf->argsOf('CheckBox')
+            $this->pdf->argsOf('CheckBox'),
         );
     }
 
@@ -317,11 +317,11 @@ class FormAbstractModelizerTest extends TestCase
         $this->assertSame([['helvetica', '', $fontSize], ['helvetica', '', 9.0]], $this->pdf->argsOf('setFont'));
         $this->assertSame(
             [['optin', $size, false, [], [], 'OUI', $this->x0, $y, false]],
-            $this->pdf->argsOf('CheckBox')
+            $this->pdf->argsOf('CheckBox'),
         );
         $this->assertSame(
             [[150 - $offset, 0, $this->x0 + $offset, $y + $this->mm(2), '<p>Oui</p>', 0, 1]],
-            $this->pdf->argsOf('writeHTMLCell')
+            $this->pdf->argsOf('writeHTMLCell'),
         );
     }
 
@@ -348,11 +348,11 @@ class FormAbstractModelizerTest extends TestCase
         ], $this->pdf->argsOf('Cell'));
         $this->assertSame(
             [[$this->x0], [$this->x0 + $border], [$this->x0 + $border]],
-            $this->pdf->argsOf('setX')
+            $this->pdf->argsOf('setX'),
         );
         $this->assertSame(
             [[150, false], [150 + $border, false], [150 + $border + $header + $border, false]],
-            $this->pdf->argsOf('setY')
+            $this->pdf->argsOf('setY'),
         );
     }
 

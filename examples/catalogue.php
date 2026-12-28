@@ -92,53 +92,177 @@ class FormationData
     /** @var FormationSession[] */
     public array $sessions = [];
 
-    public function setId(int $id): static { $this->id = $id; return $this; }
-    public function setTitle(string $title): static { $this->title = $title; return $this; }
-    public function setIntro(string $intro): static { $this->intro = $intro; return $this; }
-    public function setRef(string $ref): static { $this->ref = $ref; return $this; }
-    public function setTheme(string $theme): static { $this->theme = $theme; return $this; }
-    public function setPdfTitle(string $pdfTitle): static { $this->pdfTitle = $pdfTitle; return $this; }
-    public function setPictoTitle(string $pictoTitle): static { $this->pictoTitle = $pictoTitle; return $this; }
-    public function setDuree(string $duree): static { $this->duree = $duree; return $this; }
+    public function setId(int $id): static
+    {
+        $this->id = $id;
+        return $this;
+    }
+    public function setTitle(string $title): static
+    {
+        $this->title = $title;
+        return $this;
+    }
+    public function setIntro(string $intro): static
+    {
+        $this->intro = $intro;
+        return $this;
+    }
+    public function setRef(string $ref): static
+    {
+        $this->ref = $ref;
+        return $this;
+    }
+    public function setTheme(string $theme): static
+    {
+        $this->theme = $theme;
+        return $this;
+    }
+    public function setPdfTitle(string $pdfTitle): static
+    {
+        $this->pdfTitle = $pdfTitle;
+        return $this;
+    }
+    public function setPictoTitle(string $pictoTitle): static
+    {
+        $this->pictoTitle = $pictoTitle;
+        return $this;
+    }
+    public function setDuree(string $duree): static
+    {
+        $this->duree = $duree;
+        return $this;
+    }
     /** @param string[] $horaires */
-    public function setHoraires(array $horaires): static { $this->horaires = $horaires; return $this; }
-    public function setTarif(string $tarif): static { $this->tarif = $tarif; return $this; }
-    public function setAnpe(bool $anpe): static { $this->anpe = $anpe; return $this; }
+    public function setHoraires(array $horaires): static
+    {
+        $this->horaires = $horaires;
+        return $this;
+    }
+    public function setTarif(string $tarif): static
+    {
+        $this->tarif = $tarif;
+        return $this;
+    }
+    public function setAnpe(bool $anpe): static
+    {
+        $this->anpe = $anpe;
+        return $this;
+    }
     /** @param string[] $types */
-    public function setTypes(array $types): static { $this->types = $types; return $this; }
-    public function setCpf(bool $cpf): static { $this->cpf = $cpf; return $this; }
-    public function setIsNew(bool $isNew): static { $this->isNew = $isNew; return $this; }
+    public function setTypes(array $types): static
+    {
+        $this->types = $types;
+        return $this;
+    }
+    public function setCpf(bool $cpf): static
+    {
+        $this->cpf = $cpf;
+        return $this;
+    }
+    public function setIsNew(bool $isNew): static
+    {
+        $this->isNew = $isNew;
+        return $this;
+    }
     /** @param string[] $competences */
-    public function setCompetences(array $competences): static { $this->competences = $competences; return $this; }
+    public function setCompetences(array $competences): static
+    {
+        $this->competences = $competences;
+        return $this;
+    }
     /** @param string[] $profil */
-    public function setProfil(array $profil): static { $this->profil = $profil; return $this; }
+    public function setProfil(array $profil): static
+    {
+        $this->profil = $profil;
+        return $this;
+    }
     /** @param string[] $prerequis */
-    public function setPrerequis(array $prerequis): static { $this->prerequis = $prerequis; return $this; }
+    public function setPrerequis(array $prerequis): static
+    {
+        $this->prerequis = $prerequis;
+        return $this;
+    }
     /** @param string[] $admission */
-    public function setAdmission(array $admission): static { $this->admission = $admission; return $this; }
+    public function setAdmission(array $admission): static
+    {
+        $this->admission = $admission;
+        return $this;
+    }
     /** @param string[] $evaluation */
-    public function setEvaluation(array $evaluation): static { $this->evaluation = $evaluation; return $this; }
+    public function setEvaluation(array $evaluation): static
+    {
+        $this->evaluation = $evaluation;
+        return $this;
+    }
     /** @param string[] $methodes */
-    public function setMethodes(array $methodes): static { $this->methodes = $methodes; return $this; }
+    public function setMethodes(array $methodes): static
+    {
+        $this->methodes = $methodes;
+        return $this;
+    }
     /** @param string[] $formateur */
-    public function setFormateur(array $formateur): static { $this->formateur = $formateur; return $this; }
+    public function setFormateur(array $formateur): static
+    {
+        $this->formateur = $formateur;
+        return $this;
+    }
     /** @param string[] $debouches */
-    public function setDebouches(array $debouches): static { $this->debouches = $debouches; return $this; }
+    public function setDebouches(array $debouches): static
+    {
+        $this->debouches = $debouches;
+        return $this;
+    }
     /** @param string[] $codes */
-    public function setCodes(array $codes): static { $this->codes = $codes; return $this; }
+    public function setCodes(array $codes): static
+    {
+        $this->codes = $codes;
+        return $this;
+    }
     /** @param string[] $more */
-    public function setMore(array $more): static { $this->more = $more; return $this; }
+    public function setMore(array $more): static
+    {
+        $this->more = $more;
+        return $this;
+    }
     /** @param string[] $contenu */
-    public function setContenu(array $contenu): static { $this->contenu = $contenu; return $this; }
+    public function setContenu(array $contenu): static
+    {
+        $this->contenu = $contenu;
+        return $this;
+    }
     /** @param FormationProgramme[] $programme */
-    public function setProgramme(array $programme): static { $this->programme = $programme; return $this; }
-    public function addProgramme(FormationProgramme $programme): static { $this->programme[] = $programme; return $this; }
+    public function setProgramme(array $programme): static
+    {
+        $this->programme = $programme;
+        return $this;
+    }
+    public function addProgramme(FormationProgramme $programme): static
+    {
+        $this->programme[] = $programme;
+        return $this;
+    }
     /** @param FormationModule[] $modules */
-    public function setModules(array $modules): static { $this->modules = $modules; return $this; }
-    public function addModule(FormationModule $module): static { $this->modules[] = $module; return $this; }
+    public function setModules(array $modules): static
+    {
+        $this->modules = $modules;
+        return $this;
+    }
+    public function addModule(FormationModule $module): static
+    {
+        $this->modules[] = $module;
+        return $this;
+    }
     /** @param FormationSession[] $sessions */
-    public function setSessions(array $sessions): static { $this->sessions = $sessions; return $this; }
-    public function addSession(FormationSession $session): static { $this->sessions[] = $session; return $this; }
+    public function setSessions(array $sessions): static
+    {
+        $this->sessions = $sessions;
+        return $this;
+    }
+    public function addSession(FormationSession $session): static
+    {
+        $this->sessions[] = $session;
+        return $this;
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -161,9 +285,21 @@ class CatalogueData
     /** @var CataloguePage[] */
     public array $pages = [];
 
-    public function setTitle(string $title): static { $this->title = $title; return $this; }
-    public function setTheme(string $theme): static { $this->theme = $theme; return $this; }
-    public function addPage(CataloguePage $page): static { $this->pages[] = $page; return $this; }
+    public function setTitle(string $title): static
+    {
+        $this->title = $title;
+        return $this;
+    }
+    public function setTheme(string $theme): static
+    {
+        $this->theme = $theme;
+        return $this;
+    }
+    public function addPage(CataloguePage $page): static
+    {
+        $this->pages[] = $page;
+        return $this;
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -621,9 +757,13 @@ class CatalogueFormationModelizer extends Modelizer
 
     private function checkSideAndAddContentBloc(string $title, array $content, int|float &$w, int|float &$x, int|float &$y): void
     {
-        if (!$content) { return; }
+        if (!$content) {
+            return;
+        }
 
-        $wTry = $w; $xTry = $x; $yTry = 0;
+        $wTry = $w;
+        $xTry = $x;
+        $yTry = 0;
 
         $this->pdf->startTransaction();
         $this->pdf->SetY(0);
@@ -665,9 +805,13 @@ class CatalogueFormationModelizer extends Modelizer
         $titleArray = explode('__', $titleWrap);
         mb_internal_encoding($mbEncoding);
 
-        if (count($titleArray) > 3) { return $this->explodeTitle($title, $lineLength + 3); }
+        if (count($titleArray) > 3) {
+            return $this->explodeTitle($title, $lineLength + 3);
+        }
         foreach ($titleArray as $titleLine) {
-            if (mb_strlen($titleLine) < 3) { return $this->explodeTitle($title, $lineLength + 2); }
+            if (mb_strlen($titleLine) < 3) {
+                return $this->explodeTitle($title, $lineLength + 2);
+            }
         }
         return $titleArray;
     }
@@ -719,10 +863,10 @@ class CatalogueBuilder extends Builder
         $pdf->set('izPageNoShow', true);
         $pdf->set('izSourcesPath', $this->sourcesPath);
 
-        $pdf->set('font', (object)['name' => 'montserrat', 'styles' => [null, 'B', 'I', 'BI']]);
-        $pdf->set('font', (object)['name' => 'montserratblack', 'styles' => [null, 'I']]);
-        $pdf->set('font', (object)['name' => 'montserratmedium', 'styles' => [null, 'B']]);
-        $pdf->set('font', (object)['name' => 'montserratlight', 'styles' => [null, 'I']]);
+        $pdf->set('font', (object) ['name' => 'montserrat', 'styles' => [null, 'B', 'I', 'BI']]);
+        $pdf->set('font', (object) ['name' => 'montserratblack', 'styles' => [null, 'I']]);
+        $pdf->set('font', (object) ['name' => 'montserratmedium', 'styles' => [null, 'B']]);
+        $pdf->set('font', (object) ['name' => 'montserratlight', 'styles' => [null, 'I']]);
 
         $helper = new Helper();
         $pagePadding = $helper->px2mm(30);
@@ -882,9 +1026,15 @@ try {
     $mktTheme = '#01a6ba';
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        1, 'Marketing digital fondamental', 'MKT-001', $mktTheme, 'fleche-stage',
+        1,
+        'Marketing digital fondamental',
+        'MKT-001',
+        $mktTheme,
+        'fleche-stage',
         'Acquérir les fondamentaux du marketing digital pour développer une stratégie efficace.',
-        '3 jours (21 heures)', '1 890 € HT', ['Inter-entreprises'],
+        '3 jours (21 heures)',
+        '1 890 € HT',
+        ['Inter-entreprises'],
         ['Définir une stratégie digitale', 'Comprendre le parcours client', 'Mesurer le ROI'],
         ['Responsables marketing', 'Chefs de projet'],
         [
@@ -892,39 +1042,58 @@ try {
             ['Mise en pratique', ['Audit de présence digitale', 'Plan d\'action opérationnel', 'Indicateurs de performance']],
         ],
         [['Paris', ['Du 10 au 12 mars 2026', 'Du 15 au 17 juin 2026']]],
-        true, true
+        true,
+        true,
     )));
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        2, 'Stratégie de contenu et SEO', 'MKT-002', $mktTheme, 'fleche-stage',
+        2,
+        'Stratégie de contenu et SEO',
+        'MKT-002',
+        $mktTheme,
+        'fleche-stage',
         'Maîtriser la rédaction web et le référencement naturel pour gagner en visibilité.',
-        '2 jours (14 heures)', '1 490 € HT', ['Inter-entreprises', 'Intra-entreprise'],
+        '2 jours (14 heures)',
+        '1 490 € HT',
+        ['Inter-entreprises', 'Intra-entreprise'],
         ['Rédiger pour le web', 'Optimiser le référencement naturel', 'Construire une ligne éditoriale'],
         ['Rédacteurs web', 'Responsables communication'],
         [
             ['SEO technique et on-page', ['Audit technique', 'Optimisation des contenus', 'Maillage interne']],
             ['Stratégie éditoriale', ['Calendrier éditorial', 'Formats de contenu', 'Mesure de performance']],
         ],
-        [['Paris', ['Du 7 au 8 avril 2026']]]
+        [['Paris', ['Du 7 au 8 avril 2026']]],
     )));
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        3, 'Réseaux sociaux et community management', 'MKT-003', $mktTheme, 'fleche-stage',
+        3,
+        'Réseaux sociaux et community management',
+        'MKT-003',
+        $mktTheme,
+        'fleche-stage',
         'Développer et animer une communauté engagée sur les réseaux sociaux.',
-        '2 jours (14 heures)', '1 490 € HT', ['Inter-entreprises'],
+        '2 jours (14 heures)',
+        '1 490 € HT',
+        ['Inter-entreprises'],
         ['Définir une stratégie social media', 'Créer du contenu engageant', 'Gérer une communauté'],
         ['Community managers', 'Chargés de communication'],
         [
             ['Stratégie et outils', ['Panorama des réseaux sociaux', 'Choix des plateformes', 'Outils de planification']],
             ['Animation et modération', ['Création de contenu', 'Gestion de crise', 'Reporting et analytics']],
         ],
-        [['Paris', ['Du 5 au 6 mai 2026']], ['Lyon', ['Du 22 au 23 septembre 2026']]]
+        [['Paris', ['Du 5 au 6 mai 2026']], ['Lyon', ['Du 22 au 23 septembre 2026']]],
     )));
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        4, 'Email marketing et automation', 'MKT-004', $mktTheme, 'fleche-stage',
+        4,
+        'Email marketing et automation',
+        'MKT-004',
+        $mktTheme,
+        'fleche-stage',
         'Concevoir des campagnes email performantes et mettre en place des scénarios d\'automation.',
-        '2 jours (14 heures)', '1 590 € HT', ['Inter-entreprises'],
+        '2 jours (14 heures)',
+        '1 590 € HT',
+        ['Inter-entreprises'],
         ['Concevoir des emails efficaces', 'Segmenter sa base de données', 'Automatiser les campagnes'],
         ['Responsables marketing', 'Chargés CRM'],
         [
@@ -932,7 +1101,7 @@ try {
             ['Marketing automation', ['Scénarios de nurturing', 'Lead scoring', 'Outils du marché']],
         ],
         [['Paris', ['Du 2 au 3 juin 2026']]],
-        true
+        true,
     )));
 
     // === Category 2: Développement Web ===
@@ -945,9 +1114,15 @@ try {
     $devTheme = '#007a87';
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        5, 'PHP et Symfony avancé', 'DEV-001', $devTheme, 'fleche-stage',
+        5,
+        'PHP et Symfony avancé',
+        'DEV-001',
+        $devTheme,
+        'fleche-stage',
         'Approfondir ses compétences en PHP 8 et maîtriser le framework Symfony.',
-        '5 jours (35 heures)', '2 990 € HT', ['Inter-entreprises', 'Intra-entreprise'],
+        '5 jours (35 heures)',
+        '2 990 € HT',
+        ['Inter-entreprises', 'Intra-entreprise'],
         ['Maîtriser PHP 8', 'Développer avec Symfony', 'Écrire des tests automatisés'],
         ['Développeurs PHP', 'Développeurs full stack'],
         [
@@ -955,33 +1130,46 @@ try {
             ['Symfony', ['Architecture et bonnes pratiques', 'Sécurité et authentification', 'API Platform']],
         ],
         [['Paris', ['Du 23 au 27 mars 2026', 'Du 21 au 25 septembre 2026']]],
-        false, true
+        false,
+        true,
     )));
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        6, 'JavaScript et frameworks front-end', 'DEV-002', $devTheme, 'fleche-stage',
+        6,
+        'JavaScript et frameworks front-end',
+        'DEV-002',
+        $devTheme,
+        'fleche-stage',
         'Maîtriser JavaScript moderne et les principaux frameworks front-end.',
-        '4 jours (28 heures)', '2 490 € HT', ['Inter-entreprises'],
+        '4 jours (28 heures)',
+        '2 490 € HT',
+        ['Inter-entreprises'],
         ['Maîtriser ES2024+', 'Développer avec React ou Vue.js', 'Gérer l\'état applicatif'],
         ['Développeurs front-end', 'Intégrateurs web'],
         [
             ['JavaScript moderne', ['ES2024+ et TypeScript', 'Modules et bundlers', 'Programmation fonctionnelle']],
             ['Frameworks', ['React : composants et hooks', 'Vue.js : composition API', 'State management']],
         ],
-        [['Paris', ['Du 13 au 16 avril 2026']], ['Lyon', ['Du 19 au 22 octobre 2026']]]
+        [['Paris', ['Du 13 au 16 avril 2026']], ['Lyon', ['Du 19 au 22 octobre 2026']]],
     )));
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        7, 'DevOps et déploiement continu', 'DEV-003', $devTheme, 'fleche-stage',
+        7,
+        'DevOps et déploiement continu',
+        'DEV-003',
+        $devTheme,
+        'fleche-stage',
         'Mettre en place une chaîne CI/CD et adopter les pratiques DevOps.',
-        '3 jours (21 heures)', '2 190 € HT', ['Inter-entreprises'],
+        '3 jours (21 heures)',
+        '2 190 € HT',
+        ['Inter-entreprises'],
         ['Conteneuriser avec Docker', 'Automatiser les déploiements', 'Surveiller la production'],
         ['Développeurs', 'Administrateurs système'],
         [
             ['Conteneurisation', ['Docker et Docker Compose', 'Registries et images', 'Orchestration avec Kubernetes']],
             ['CI/CD', ['GitLab CI / GitHub Actions', 'Tests automatisés', 'Monitoring et alerting']],
         ],
-        [['Paris', ['Du 18 au 20 mai 2026']]]
+        [['Paris', ['Du 18 au 20 mai 2026']]],
     )));
 
     // === Category 3: Management & Leadership ===
@@ -994,22 +1182,34 @@ try {
     $mgtTheme = '#ef790e';
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        8, 'Management d\'équipe', 'MGT-001', $mgtTheme, 'fleche-titre',
+        8,
+        'Management d\'équipe',
+        'MGT-001',
+        $mgtTheme,
+        'fleche-titre',
         'Développer ses compétences managériales pour animer et motiver son équipe.',
-        '3 jours (21 heures)', '1 990 € HT', ['Inter-entreprises', 'Intra-entreprise'],
+        '3 jours (21 heures)',
+        '1 990 € HT',
+        ['Inter-entreprises', 'Intra-entreprise'],
         ['Adopter une posture managériale', 'Motiver et fédérer', 'Gérer les conflits'],
         ['Managers', 'Chefs d\'équipe', 'Responsables de service'],
         [
             ['Posture et communication', ['Styles de management', 'Écoute active', 'Feedback constructif']],
             ['Animation d\'équipe', ['Délégation efficace', 'Gestion des conflits', 'Conduite de réunion']],
         ],
-        [['Paris', ['Du 24 au 26 mars 2026', 'Du 6 au 8 octobre 2026']]]
+        [['Paris', ['Du 24 au 26 mars 2026', 'Du 6 au 8 octobre 2026']]],
     )));
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        9, 'Gestion de projet agile', 'MGT-002', $mgtTheme, 'fleche-titre',
+        9,
+        'Gestion de projet agile',
+        'MGT-002',
+        $mgtTheme,
+        'fleche-titre',
         'Maîtriser les méthodes agiles pour piloter ses projets avec efficacité.',
-        '2 jours (14 heures)', '1 590 € HT', ['Inter-entreprises'],
+        '2 jours (14 heures)',
+        '1 590 € HT',
+        ['Inter-entreprises'],
         ['Comprendre les méthodes agiles', 'Animer un sprint', 'Utiliser les outils agiles'],
         ['Chefs de projet', 'Product owners', 'Scrum masters'],
         [
@@ -1017,26 +1217,32 @@ try {
             ['Mise en pratique', ['Sprint planning', 'Rétrospective', 'Outils collaboratifs']],
         ],
         [['Paris', ['Du 14 au 15 avril 2026']], ['Lyon', ['Du 10 au 11 novembre 2026']]],
-        true
+        true,
     )));
 
     $catalogueData->addPage(new CataloguePage('formation', [], buildFormation(
-        10, 'Leadership et prise de décision', 'MGT-003', $mgtTheme, 'fleche-titre',
+        10,
+        'Leadership et prise de décision',
+        'MGT-003',
+        $mgtTheme,
+        'fleche-titre',
         'Renforcer son leadership et améliorer sa capacité de décision en situation complexe.',
-        '2 jours (14 heures)', '1 790 € HT', ['Inter-entreprises'],
+        '2 jours (14 heures)',
+        '1 790 € HT',
+        ['Inter-entreprises'],
         ['Développer son leadership', 'Prendre des décisions éclairées', 'Inspirer et mobiliser'],
         ['Dirigeants', 'Managers expérimentés'],
         [
             ['Leadership', ['Intelligence émotionnelle', 'Vision et influence', 'Communication inspirante']],
             ['Prise de décision', ['Analyse multicritères', 'Gestion de l\'incertitude', 'Décision collective']],
         ],
-        [['Paris', ['Du 19 au 20 mai 2026']]]
+        [['Paris', ['Du 19 au 20 mai 2026']]],
     )));
 
     $builder = new CatalogueBuilder(
         __DIR__ . '/resources/',
         __DIR__ . '/files/' . $data->get('code') . '.pdf',
-        $data
+        $data,
     );
     $builder->setCatalogueData($catalogueData);
     $builder->build();

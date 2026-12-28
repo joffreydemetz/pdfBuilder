@@ -19,17 +19,17 @@ use JDZ\Pdf\BookText;
  */
 class Book
 {
-  public ?Toc $toc;
-  public BookText $text;
+    public ?Toc $toc;
+    public BookText $text;
 
-  /**
-   * Starts with an empty string table in the default language.
-   *
-   * @param Toc|null $toc the table of contents to fill, null for none
-   */
-  public function __construct(?Toc $toc = null)
-  {
-    $this->toc = $toc;
-    $this->text = new BookText();
-  }
+    /**
+     * Starts with an empty string table in the default language.
+     *
+     * @param Toc|null $toc the table of contents to fill, null for none
+     */
+    public function __construct(?Toc $toc = null)
+    {
+        $this->toc = $toc;
+        $this->text = new BookText();
+    }
 }

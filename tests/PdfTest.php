@@ -70,7 +70,7 @@ class PdfTest extends TestCase
     {
         $pdf = new SpyPdf();
 
-        $pdf->set('font', (object)['name' => 'helvetica', 'styles' => [null, 'B', 'I']]);
+        $pdf->set('font', (object) ['name' => 'helvetica', 'styles' => [null, 'B', 'I']]);
 
         $this->assertSame([['helvetica', ''], ['helvetica', 'B'], ['helvetica', 'I']], $pdf->argsOf('AddFont'));
         $this->assertNull($pdf->get('font'));

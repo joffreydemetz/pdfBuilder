@@ -25,7 +25,7 @@ class PagedModelizer extends Modelizer
             }
 
             for ($p = 0; $p < $this->perPage; $p++) {
-                $this->pagePlaceholders[] = (object)[
+                $this->pagePlaceholders[] = (object) [
                     'page' => $this->pdf->getPage(),
                     'format' => $this->format,
                     'x' => 150,

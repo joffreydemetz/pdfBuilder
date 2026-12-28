@@ -341,22 +341,22 @@ class FormationBuilder extends Builder
         $pdf->set('izPageNoShow', false);
         $pdf->set('izSourcesPath', $this->sourcesPath);
 
-        $pdf->set('font', (object)[
+        $pdf->set('font', (object) [
             'name' => 'montserrat',
             'styles' => [null, 'B', 'I', 'BI'],
         ]);
 
-        $pdf->set('font', (object)[
+        $pdf->set('font', (object) [
             'name' => 'montserratblack',
             'styles' => [null, 'I'],
         ]);
 
-        $pdf->set('font', (object)[
+        $pdf->set('font', (object) [
             'name' => 'montserratmedium',
             'styles' => [null, 'B'],
         ]);
 
-        $pdf->set('font', (object)[
+        $pdf->set('font', (object) [
             'name' => 'montserratlight',
             'styles' => [null, 'I'],
         ]);
@@ -976,7 +976,7 @@ try {
     $builder = new FormationBuilder(
         __DIR__ . '/resources/',
         __DIR__ . '/files/' . $data->get('code') . '.pdf',
-        $data
+        $data,
     );
     $builder->setFormationData($formationData);
     $builder->build();

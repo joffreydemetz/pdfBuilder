@@ -427,9 +427,9 @@ class DataTest extends TestCase
     {
         $this->data->sets(['zero' => 0, 'zeroString' => '0']);
 
-        $this->assertSame(0.0, (float)$this->data->px2pt('zero'));
-        $this->assertSame(0.0, (float)$this->data->mm2px('zero'));
-        $this->assertSame(0.0, (float)$this->data->percent2mm('zero', 200));
-        $this->assertSame(0.0, (float)$this->data->px2pt('zeroString'));
+        $this->assertSame(0.0, (float) $this->data->px2pt('zero'));
+        $this->assertSame(0.0, (float) $this->data->mm2px('zero'));
+        $this->assertSame(0.0, (float) $this->data->percent2mm('zero', 200));
+        $this->assertSame(0.0, (float) $this->data->px2pt('zeroString'));
     }
 }

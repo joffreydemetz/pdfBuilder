@@ -31,15 +31,35 @@ class BookData
     /** @var ChapterData[] */
     public array $chapters = [];
 
-    public function setTitle(string $title): static { $this->title = $title; return $this; }
-    public function setSubtitle(string $subtitle): static { $this->subtitle = $subtitle; return $this; }
-    public function setAuthor(string $author): static { $this->author = $author; return $this; }
-    public function setTheme(string $theme): static { $this->theme = $theme; return $this; }
+    public function setTitle(string $title): static
+    {
+        $this->title = $title;
+        return $this;
+    }
+    public function setSubtitle(string $subtitle): static
+    {
+        $this->subtitle = $subtitle;
+        return $this;
+    }
+    public function setAuthor(string $author): static
+    {
+        $this->author = $author;
+        return $this;
+    }
+    public function setTheme(string $theme): static
+    {
+        $this->theme = $theme;
+        return $this;
+    }
 
     /**
      * @param ChapterData[] $chapters
      */
-    public function setChapters(array $chapters): static { $this->chapters = $chapters; return $this; }
+    public function setChapters(array $chapters): static
+    {
+        $this->chapters = $chapters;
+        return $this;
+    }
 }
 
 class ChapterData
@@ -356,7 +376,7 @@ class BookChapterModelizer extends Modelizer
         $footerY = $pageH - $this->helper->px2mm(25);
         $this->pdf->SetTextColorArray($this->data->getColor('grayish'));
         $this->pdf->SetFont('helvetica', '', 8);
-        $this->pdf->writeHTMLCell($w, 0, $x, $footerY, (string)$this->pdf->PageNo(), 0, 1, false, true, 'C', true);
+        $this->pdf->writeHTMLCell($w, 0, $x, $footerY, (string) $this->pdf->PageNo(), 0, 1, false, true, 'C', true);
     }
 }
 
@@ -384,41 +404,41 @@ try {
                 'Introduction',
                 '<p>Le développement logiciel a connu une évolution considérable au cours des dernières décennies. Les méthodologies, les outils et les pratiques ont profondément changé, passant de modèles rigides et séquentiels à des approches agiles et itératives.</p>'
                 . '<p>Ce guide a pour objectif de fournir une vue d\'ensemble des pratiques modernes du développement logiciel. Il s\'adresse aussi bien aux développeurs débutants qu\'aux professionnels souhaitant actualiser leurs connaissances.</p>'
-                . '<p>Au fil des chapitres, nous explorerons les fondamentaux théoriques, les techniques avancées, des études de cas concrètes, et nous terminerons par une réflexion sur les perspectives d\'avenir de notre discipline.</p>'
+                . '<p>Au fil des chapitres, nous explorerons les fondamentaux théoriques, les techniques avancées, des études de cas concrètes, et nous terminerons par une réflexion sur les perspectives d\'avenir de notre discipline.</p>',
             ),
             new ChapterData(
                 'ch-fondamentaux',
                 'Les fondamentaux',
                 '<p>Avant de plonger dans les techniques avancées, il est essentiel de maîtriser les fondamentaux. La programmation orientée objet, les principes SOLID, et les design patterns constituent le socle sur lequel repose tout développement robuste.</p>'
                 . '<p>Le principe de responsabilité unique stipule qu\'une classe ne devrait avoir qu\'une seule raison de changer. Ce principe, apparemment simple, est souvent mal compris et mal appliqué. Une bonne architecture logicielle repose sur la séparation des préoccupations et la modularité.</p>'
-                . '<p>Les tests automatisés représentent un autre pilier fondamental. Les tests unitaires vérifient le comportement individuel de chaque composant, tandis que les tests d\'intégration valident les interactions entre composants. Une couverture de tests adéquate garantit la fiabilité du code et facilite la refactorisation.</p>'
+                . '<p>Les tests automatisés représentent un autre pilier fondamental. Les tests unitaires vérifient le comportement individuel de chaque composant, tandis que les tests d\'intégration valident les interactions entre composants. Une couverture de tests adéquate garantit la fiabilité du code et facilite la refactorisation.</p>',
             ),
             new ChapterData(
                 'ch-avance',
                 'Techniques avancées',
                 '<p>Les architectures microservices ont gagné en popularité ces dernières années. Elles permettent de décomposer une application monolithique en services indépendants, chacun responsable d\'un domaine métier spécifique. Cette approche offre une meilleure scalabilité et une plus grande flexibilité.</p>'
                 . '<p>Le déploiement continu (CI/CD) automatise le processus de mise en production. Grâce à des pipelines bien configurés, chaque modification du code est automatiquement testée, validée et déployée. Cette pratique réduit les risques d\'erreur humaine et accélère le cycle de livraison.</p>'
-                . '<p>La conteneurisation avec Docker et l\'orchestration avec Kubernetes sont devenues des compétences incontournables. Ces technologies permettent d\'encapsuler les applications et leurs dépendances dans des environnements reproductibles, garantissant une cohérence entre les environnements de développement, de test et de production.</p>'
+                . '<p>La conteneurisation avec Docker et l\'orchestration avec Kubernetes sont devenues des compétences incontournables. Ces technologies permettent d\'encapsuler les applications et leurs dépendances dans des environnements reproductibles, garantissant une cohérence entre les environnements de développement, de test et de production.</p>',
             ),
             new ChapterData(
                 'ch-etudes',
                 'Études de cas',
                 '<p>L\'entreprise TechVision a migré son application monolithique vers une architecture microservices en 18 mois. Le projet impliquait une équipe de 12 développeurs et a nécessité une refonte complète du système de déploiement. Les résultats ont été significatifs : une réduction de 40% du temps de déploiement et une amélioration de 60% de la disponibilité.</p>'
-                . '<p>DataFlow, une startup spécialisée dans le traitement de données en temps réel, a adopté une approche event-driven dès sa création. En utilisant Apache Kafka comme backbone de messagerie, l\'équipe a pu construire un système capable de traiter plus de 100 000 événements par seconde tout en maintenant une latence inférieure à 50 millisecondes.</p>'
+                . '<p>DataFlow, une startup spécialisée dans le traitement de données en temps réel, a adopté une approche event-driven dès sa création. En utilisant Apache Kafka comme backbone de messagerie, l\'équipe a pu construire un système capable de traiter plus de 100 000 événements par seconde tout en maintenant une latence inférieure à 50 millisecondes.</p>',
             ),
             new ChapterData(
                 'ch-conclusion',
                 'Conclusion et perspectives',
                 '<p>Le développement logiciel continue d\'évoluer à un rythme soutenu. L\'intelligence artificielle et le machine learning ouvrent de nouvelles possibilités, tant dans l\'assistance au développement que dans les applications elles-mêmes. Les outils de génération de code assistée par IA commencent à transformer la façon dont les développeurs travaillent.</p>'
                 . '<p>L\'informatique quantique, bien qu\'encore expérimentale, promet des avancées significatives dans certains domaines de calcul. Les développeurs devront s\'adapter à de nouveaux paradigmes de programmation pour exploiter pleinement cette technologie.</p>'
-                . '<p>Quelle que soit l\'évolution technologique, les principes fondamentaux de qualité, de maintenabilité et de collaboration resteront au cœur de notre métier. L\'apprentissage continu et l\'adaptation sont les clés du succès dans un domaine en perpétuelle mutation.</p>'
+                . '<p>Quelle que soit l\'évolution technologique, les principes fondamentaux de qualité, de maintenabilité et de collaboration resteront au cœur de notre métier. L\'apprentissage continu et l\'adaptation sont les clés du succès dans un domaine en perpétuelle mutation.</p>',
             ),
         ]);
 
     $builder = new BookTocBuilder(
         __DIR__ . '/resources/',
         __DIR__ . '/files/' . $data->get('code') . '.pdf',
-        $data
+        $data,
     );
     $builder->setBookData($bookData);
     $builder->build();

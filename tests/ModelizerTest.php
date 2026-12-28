@@ -60,7 +60,7 @@ class ModelizerTest extends TestCase
 
         $this->assertSame(
             '<p> - Item 1</p><p> - Item 2</p>',
-            $modelizer->exposeLiToDash("<ul>\n  <li>Item 1</li>\n  <li>Item 2</li></ul>")
+            $modelizer->exposeLiToDash("<ul>\n  <li>Item 1</li>\n  <li>Item 2</li></ul>"),
         );
     }
 
@@ -97,7 +97,7 @@ class ModelizerTest extends TestCase
         $margins = $this->pdf->getMargins();
         $this->assertSame(
             [10, 10, $this->helper->px2mm(20), $this->helper->px2mm(15)],
-            [$margins['left'], $margins['right'], $margins['top'], $margins['bottom']]
+            [$margins['left'], $margins['right'], $margins['top'], $margins['bottom']],
         );
         $this->assertTrue($this->pdf->getAutoPageBreak());
         $this->assertSame(['T' => 0, 'R' => 0, 'B' => 0, 'L' => 0], $this->pdf->getCellPaddings());
@@ -150,7 +150,7 @@ class ModelizerTest extends TestCase
         $this->assertSame($pageWidth, $this->data->get('availableWidth'));
         $this->assertSame(
             $this->pdf->getPageHeight() - $this->helper->px2mm(20) - $this->helper->px2mm(15),
-            $this->data->get('availableHeight')
+            $this->data->get('availableHeight'),
         );
         $this->assertSame($pageWidth / 2, $this->data->get('offsetLeft'));
     }
@@ -258,7 +258,7 @@ class ModelizerTest extends TestCase
      */
     public function testAutoPageBreakWithoutTheMarginsStepKeepsThePdfBreakMargin(): void
     {
-        $modelizer = new class($this->pdf, $this->data) extends ConcreteModelizer {
+        $modelizer = new class ($this->pdf, $this->data) extends ConcreteModelizer {
             protected bool $loadWithPdfMargins = false;
         };
         $breakMargin = $this->pdf->getBreakMargin();
@@ -276,7 +276,7 @@ class ModelizerTest extends TestCase
     {
         $this->assertSame(
             '<p> - Item 1</p><p> - Item 2</p>',
-            $this->createModelizer()->exposeLiToDash('<ul><li class="a">Item 1</li><li id="b" style="color:red">Item 2</li></ul>')
+            $this->createModelizer()->exposeLiToDash('<ul><li class="a">Item 1</li><li id="b" style="color:red">Item 2</li></ul>'),
         );
     }
 
@@ -287,7 +287,7 @@ class ModelizerTest extends TestCase
     {
         $this->assertSame(
             '<p> - Item</p>',
-            $this->createModelizer()->exposeLiToDash("<ul>\u{00A0}\u{202F}<li class=\"x\">\u{2003}Item</li></ul>")
+            $this->createModelizer()->exposeLiToDash("<ul>\u{00A0}\u{202F}<li class=\"x\">\u{2003}Item</li></ul>"),
         );
     }
 
@@ -302,7 +302,7 @@ class ModelizerTest extends TestCase
     {
         $this->assertSame(
             '<link rel="x"><p> - Item</p>',
-            $this->createModelizer()->exposeLiToDash('<link rel="x"><ul class="a" id="b"><li>Item</li></ul>')
+            $this->createModelizer()->exposeLiToDash('<link rel="x"><ul class="a" id="b"><li>Item</li></ul>'),
         );
     }
 }

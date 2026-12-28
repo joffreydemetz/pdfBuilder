@@ -16,8 +16,8 @@ namespace JDZ\Pdf\Contract;
  */
 interface BuilderInterface
 {
-  /**
-   * Builds the PDF document; where it goes (file, output) is up to the implementation.
-   */
-  public function build(): void;
+    /**
+     * Builds the PDF document; where it goes (file, output) is up to the implementation.
+     */
+    public function build(): void;
 }

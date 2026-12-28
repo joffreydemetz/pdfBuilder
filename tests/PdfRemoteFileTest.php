@@ -22,15 +22,15 @@ class PdfRemoteFileTest extends TestCase
     public static function setUpBeforeClass(): void
     {
         $probe = stream_socket_server('tcp://127.0.0.1:0');
-        $port = (int)substr((string)stream_socket_get_name($probe, false), strrpos((string)stream_socket_get_name($probe, false), ':') + 1);
+        $port = (int) substr((string) stream_socket_get_name($probe, false), strrpos((string) stream_socket_get_name($probe, false), ':') + 1);
         fclose($probe);
 
-        self::$log = (string)tempnam(sys_get_temp_dir(), 'pdfsrv');
+        self::$log = (string) tempnam(sys_get_temp_dir(), 'pdfsrv');
         self::$base = 'http://127.0.0.1:' . $port . '/';
         self::$server = proc_open(
             [PHP_BINARY, '-S', '127.0.0.1:' . $port, '-t', __DIR__ . '/fixtures/images'],
             [0 => ['pipe', 'r'], 1 => ['file', self::$log, 'a'], 2 => ['file', self::$log, 'a']],
-            $pipes
+            $pipes,
         );
 
         for ($i = 0; $i < 50; $i++) {
@@ -63,7 +63,7 @@ class PdfRemoteFileTest extends TestCase
     private static function requests(): string
     {
         usleep(200000);
-        return (string)preg_replace('/^.*Accepted\R|^.*Closing\R/m', '', (string)file_get_contents(self::$log));
+        return (string) preg_replace('/^.*Accepted\R|^.*Closing\R/m', '', (string) file_get_contents(self::$log));
     }
 
     public function testTheServerAnswers(): void

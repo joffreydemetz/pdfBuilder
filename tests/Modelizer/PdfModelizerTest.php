@@ -51,7 +51,7 @@ class PdfModelizerTest extends TestCase
 
         $this->assertSame(
             ['AddPage', 'setSourceFile', 'importPage', 'useTemplate', 'setPageMark', 'endPage'],
-            $this->pdf->methods()
+            $this->pdf->methods(),
         );
         $this->assertSame([[self::INCLUDED_PDF]], $this->pdf->argsOf('setSourceFile'));
         $this->assertSame([[1, 'MediaBox']], $this->pdf->argsOf('importPage'));

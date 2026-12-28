@@ -1,4 +1,5 @@
 <?php
+
 define('K_TCPDF_EXTERNAL_CONFIG', true);
 define('K_PATH_FONTS', realpath(__DIR__ . '/resources/fonts/') . DIRECTORY_SEPARATOR);
 // define('K_PATH_IMAGES', realpath(__DIR__.'/resources/images/')); // ??

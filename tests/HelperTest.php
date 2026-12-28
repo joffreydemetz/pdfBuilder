@@ -274,7 +274,7 @@ class HelperTest extends TestCase
         $toc->setPage('outro', 2);
         $pdf->calls = [];
 
-        $timeLimit = (int)ini_get('max_execution_time');
+        $timeLimit = (int) ini_get('max_execution_time');
         $this->helper->exportToc($toc, $pdf);
         set_time_limit($timeLimit);
 
@@ -286,7 +286,7 @@ class HelperTest extends TestCase
         $this->assertSame(array_fill(0, 3, [[0, 0, 0]]), $pdf->argsOf('setTextColorArray'));
         $this->assertSame(
             array_fill(0, 3, [0, $this->helper->px2mm(3), $this->helper->px2mm(10), $this->helper->px2mm(2)]),
-            $pdf->argsOf('setCellPaddings')
+            $pdf->argsOf('setCellPaddings'),
         );
 
         $cells = $pdf->argsOf('Cell');
@@ -341,7 +341,7 @@ class HelperTest extends TestCase
             'type' => $type,
             'resX' => $dpi,
             'resY' => $dpi,
-        ], (array)$this->helper->getImageInfos($path));
+        ], (array) $this->helper->getImageInfos($path));
     }
 
     public function testGetImageInfosThrowsForAMissingImage(): void
@@ -546,11 +546,11 @@ class HelperTest extends TestCase
         $toc->setPosition('intro', ['p' => 1, 'x' => 150, 'y' => 40, 'w' => 30, 'h' => 6]);
         $toc->setPage('intro', 1);
 
-        $timeLimit = (int)ini_get('max_execution_time');
+        $timeLimit = (int) ini_get('max_execution_time');
         set_time_limit($before);
         try {
             $this->helper->exportToc($toc, $pdf);
-            $this->assertSame($after, (int)ini_get('max_execution_time'));
+            $this->assertSame($after, (int) ini_get('max_execution_time'));
         } finally {
             set_time_limit($timeLimit);
         }
